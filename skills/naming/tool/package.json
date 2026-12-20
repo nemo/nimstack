@@ -1,0 +1,21 @@
+{
+  "name": "naming-tool",
+  "version": "0.1.0",
+  "description": "Multi-model company naming explorer with .com availability and USPTO checks",
+  "type": "module",
+  "bin": { "naming": "./bin/naming.mjs" },
+  "scripts": {
+    "naming": "tsx src/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

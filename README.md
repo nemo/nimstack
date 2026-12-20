@@ -32,7 +32,7 @@ Update later with `npx skills update -g`.
 
 | Where | Skills |
 | --- | --- |
-| `skills/` (mine) | `arena` (my version of pstack's), `pstack-claude-code` (maps pstack's Cursor names to Claude Code), `clean-up-worktree` (tears down a merged herdr or Rex worktree) |
+| `skills/` (mine) | `arena` (my version of pstack's), `pstack-claude-code` (maps pstack's Cursor names to Claude Code), `clean-up-worktree` (tears down a merged herdr or Rex worktree), `naming` (multi-model company naming with .com and USPTO checks; bundles its tool in `skills/naming/tool`, keys in `~/.config/naming/.env`) |
 | [pstack](https://github.com/cursor/plugins/tree/main/pstack) | architect, how, why, blast-radius, correct, bro, ketchup, ketchup-video, unslop, statechart, principle-separate-before-serializing-shared-state, create/maintain-verification-skill, create/maintain-formal-verification-skill |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | implement, tdd, codebase-design, domain-modeling, grill-me, grilling, wayfinder, matt-code-review (`code-review`, renamed) |
 | other | goalcraft (grp06/goalcraft), find-skills (vercel-labs/skills) |
