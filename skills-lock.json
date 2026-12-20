@@ -160,6 +160,13 @@
       "computedHash": "26798c66be63b265f8439c69a84ed8a415dcffca324f6184b2414f1b3df28185",
       "skillName": "code-review"
     },
+    "naming": {
+      "source": "nemo/nimstack",
+      "commit": "06a09903ba092afa362aa460dc6bd5106ec8c4ca",
+      "sourceType": "github",
+      "skillPath": "skills/naming/SKILL.md",
+      "computedHash": "2bcd52e4d4cef79a6c1ab75c3a92696e196746ae4f27a9f0712c1db8e7d1f46e"
+    },
     "principle-separate-before-serializing-shared-state": {
       "source": "cursor/plugins",
       "ref": "main",
