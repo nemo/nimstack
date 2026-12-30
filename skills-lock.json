@@ -16,6 +16,13 @@
       "skillPath": "skills/arena/SKILL.md",
       "computedHash": "096f2cf549e2f67565c4b87b3400587bc6ba411a7f54cc1913b028885e3bf6cd"
     },
+    "ask-me": {
+      "source": "nemo/nimstack",
+      "commit": "51493061f315531b7b27a9efb1a44ec8076378db",
+      "sourceType": "github",
+      "skillPath": "skills/ask-me/SKILL.md",
+      "computedHash": "e2477a8447b6922389aad549b2cf7b9f2dfe128e74a69df38b378db21830ba0f"
+    },
     "blast-radius": {
       "source": "cursor/plugins",
       "ref": "main",
