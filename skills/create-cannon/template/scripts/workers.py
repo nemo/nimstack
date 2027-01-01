@@ -19,7 +19,7 @@ import subprocess
 import time
 import uuid
 
-from config import HOME, run, run_json, slug
+from config import CONFIG_PATH, HOME, run, run_json, slug
 
 # ---- what Claude Code's screen shows -------------------------------------------------------
 # herdr and Rex report an agent's state, but an agent waiting on its own background work looks
@@ -112,7 +112,7 @@ def agent_args(config, kind, task, folder=None):
         # (--add-dir would open the run folder too, but asks the user to confirm each new folder.)
         args += ['--allowedTools', f'Read(/{folder}/**)', f'Edit(/{folder}/**)'] if folder else []
         if w['mcp_config']:
-            args += ['--mcp-config', os.path.abspath(os.path.expanduser(w['mcp_config'])), '--strict-mcp-config']
+            args += ['--mcp-config', os.path.abspath(os.path.join(os.path.dirname(CONFIG_PATH), os.path.expanduser(w['mcp_config']))), '--strict-mcp-config']
         args += ['--model', model] if model else []
         args += ['--effort', effort] if effort else []
         args += ['--dangerously-skip-permissions'] if bypass else ['--permission-mode', 'auto']

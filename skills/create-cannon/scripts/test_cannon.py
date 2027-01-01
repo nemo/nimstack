@@ -42,6 +42,19 @@ class Config(unittest.TestCase):
                 self.assertTrue(any(expected in p for p in settings.problems(cfg(**over))), settings.problems(cfg(**over)))
 
 
+class AgentArgs(unittest.TestCase):
+    def test_mcp_config_is_found_in_the_skill_folder_wherever_the_script_runs(self):
+        config = settings.merge({'workers': {'mcp_config': 'mcp.json'}})
+        old = os.getcwd()
+        try:
+            os.chdir(tempfile.gettempdir())
+            args = workers.agent_args(config, 'claude', {})
+        finally:
+            os.chdir(old)
+        self.assertEqual(os.path.realpath(args[args.index('--mcp-config') + 1]),
+                         os.path.realpath(os.path.join(SCRIPTS, '..', 'mcp.json')))
+
+
 class Room(unittest.TestCase):
     MAX = cfg(workers={'count': 'max'})
 

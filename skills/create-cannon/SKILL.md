@@ -89,6 +89,7 @@ Write the settings to a file in a temporary folder. Leave out anything that is t
 - `tracker.kind` is `linear`, `github` or anything else. For anything else, how to reach it goes in `references/project.md`. `select` is read by an agent, so plain words or a query both work. If it's a query, keep the query apart from the prose, so it can be run as it is. Any other key under `tracker` is a note to the coordinator.
 - `harness` is the agent CLI workers run on: `auto` (the coordinator's own), `claude`, `codex` or `pi`. `models` is by harness. Without one, workers use that CLI's default.
 - `policy` values are `ask` or `auto`; `merge` and `merge_close_read` can also be `user` (they merge), and `file_followups` can be `report` (only list them). A rule's `do` is `auto`, `ask` or `hold`.
+- `mcp_config` names a file of MCP servers, kept beside `cannon.json`. Claude workers then load only those, so include the tracker's.
 - `setup` runs in each new worktree, and stops at the first command that fails. `CANNON_MAIN` is the main checkout.
 - `procedure` should name a file by path. A worker may be a different CLI from the one that knows your skills by name.
 - `pr.ci` is `"any"` (everything that reports must pass), `"none"`, or the checks or workflows that must. Name them if the repo has checks that are always red or don't matter. Names must match exactly, and must run on every PR: one with a path filter leaves some PRs waiting forever.

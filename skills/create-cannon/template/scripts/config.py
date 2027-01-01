@@ -33,7 +33,7 @@ DEFAULTS = {
         'models': {},                                        # {"claude": {"easy": "sonnet", "hard": "opus"}}
         'effort': None,
         'permissions': 'guarded',                            # or "bypass"
-        'mcp_config': None,                                  # Claude: load only these MCP servers
+        'mcp_config': None,                                  # Claude: load only the MCP servers in this file, which sits beside cannon.json
         'args': [],
         'setup': [],
     },
