@@ -61,6 +61,13 @@
       "skillPath": "pstack/skills/correct/SKILL.md",
       "computedHash": "63f55b279f1298d3cabe91999063920cdc2a2f16a671cb8fbd87ddecc7fde216"
     },
+    "create-cannon": {
+      "source": "nemo/nimstack",
+      "commit": "8805ce27da924d3087cfbbd329cf3b0a5a160d43",
+      "sourceType": "github",
+      "skillPath": "skills/create-cannon/SKILL.md",
+      "computedHash": "fb7f68c82b8592b68caaa49a2f29c71b4eaee462f7622856c771b9dad65cf262"
+    },
     "create-formal-verification-skill": {
       "source": "cursor/plugins",
       "ref": "main",
