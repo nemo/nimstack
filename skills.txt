@@ -11,3 +11,5 @@ mattpocock/skills  code-review --rename matt-code-review
 
 grp06/goalcraft     goalcraft
 vercel-labs/skills  find-skills
+
+https://github.com/anthropics/claude-plugins-community/tree/main/html-plan  html-plan

@@ -127,6 +127,14 @@
       "skillPath": "pstack/skills/how/SKILL.md",
       "computedHash": "68d69cebe27179ed5fe090d44aa4841ea808ac0b68c41be2a09d36de6169fc4e"
     },
+    "html-plan": {
+      "source": "anthropics/claude-plugins-community",
+      "ref": "main",
+      "commit": "24479d5a1fb7a1c4f068a6d3b74d0c0fbc1acfda",
+      "sourceType": "github",
+      "skillPath": "html-plan/skills/html-plan/SKILL.md",
+      "computedHash": "f949138fe1d549eca3609e56bdbab04f45a85fa75e1742b91f3911fad74c0bed"
+    },
     "implement": {
       "source": "mattpocock/skills",
       "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
