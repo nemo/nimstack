@@ -97,7 +97,7 @@ def merge(raw):
 
 
 def load(path=CONFIG_PATH):
-    with open(path) as f:
+    with open(path, encoding='utf-8') as f:
         config = merge(json.load(f))
     wrong = problems(config)
     if wrong:
@@ -130,14 +130,14 @@ def slug(text):
 def read_json(path, default):
     if not os.path.exists(path):
         return default
-    with open(path) as f:
+    with open(path, encoding='utf-8') as f:
         return json.load(f)
 
 
 def write_json(path, data):
     """Replace the file in one step, so a reader never sees half of it."""
-    with open(path + '.tmp', 'w') as f:
-        json.dump(data, f, indent=1)
+    with open(path + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
     os.replace(path + '.tmp', path)
 
 

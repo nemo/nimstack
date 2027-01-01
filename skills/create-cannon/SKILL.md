@@ -92,7 +92,7 @@ Write the settings to a file in a temporary folder. Leave out anything that is t
 - `mcp_config` names a file of MCP servers, kept beside `cannon.json`. Claude workers then load only those, so include the tracker's.
 - `setup` runs in each new worktree, and stops at the first command that fails. `CANNON_MAIN` is the main checkout.
 - `procedure` should name a file by path. A worker may be a different CLI from the one that knows your skills by name.
-- `pr.ci` is `"any"` (everything that reports must pass), `"none"`, or the checks or workflows that must. Name them if the repo has checks that are always red or don't matter. Names must match exactly, and must run on every PR: one with a path filter leaves some PRs waiting forever.
+- `pr.ci` is `"any"` (everything that reports must pass), `"none"`, or the checks or workflows that must. Name them if the repo has checks that are always red or don't matter. Names must match exactly, and must run on every PR: one with a path filter leaves some PRs waiting forever. Include security scans such as CodeQL if they run on every PR.
 - If a rule depends on what a PR changes, add those paths to `risk_paths` too, so the diff gets read.
 - In path patterns `*` also matches `/`, so `*/auth/*` covers any depth below the top level. One starting with `!` takes paths back out: `!*.test.ts`.
 

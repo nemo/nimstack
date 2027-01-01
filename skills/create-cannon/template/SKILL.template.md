@@ -100,7 +100,7 @@ A **routine** PR has been checked by the worker and CI, so read its report, not 
 **If a rule or a `worker_stops_for` matter applies, hold it:** `watch.py <run-dir> --hold <ID>`. Tell the user exactly what they need to do and in what order. Once they confirm, `--resume <ID>` and merge.
 
 Then, as the policy allows:
-1. `pr.py <N>` must say `green`, and `merge=` must not be BLOCKED or BEHIND. Merge the head it prints, the way this repo merges: `gh pr merge <N> --squash --match-head-commit <sha>`.
+1. `pr.py <N>` must say `green`, and `merge=` must not be BLOCKED or BEHIND. UNSTABLE means a check that `pr.ci` doesn't name is still running or failed: look at it with `gh pr checks <N>`, wait if it's running, and read the failure before you decide. Merge the head it prints, the way this repo merges: `gh pr merge <N> --squash --match-head-commit <sha>`.
 2. Finish the issue as `references/tracker.md` says.
 3. `watch.py <run-dir> --close <ID>`, then `cleanup.py <run-dir> <ID>`, and run the command it prints only if it says SAFE.
 

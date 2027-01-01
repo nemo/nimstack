@@ -322,6 +322,10 @@ class Create(InARepo):
             self.assertTrue(os.path.exists(f'{skill}/{named}'), named)
         self.assertIn('already exists', self.create(ok=False))
 
+    def test_your_settings_stay_readable(self):
+        self.create(pr={'ci': ['Tests — all']})
+        self.assertIn('"Tests — all"', self.get(f'{self.repo}/.claude/skills/demo/cannon.json'))
+
     def test_bad_settings_write_nothing(self):
         self.assertIn('workers.count', self.create(ok=False, workers={'count': -1}))
         self.assertFalse(os.path.exists(f'{self.repo}/.claude'))
