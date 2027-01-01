@@ -4,6 +4,10 @@
 
 The rules are the same everywhere.
 
+## File
+
+When the user asks for work that has no issue, create one in the state that means "not started", so that `tracker.select` would find it. Say what's wrong or wanted, what you know (and whether anyone has confirmed it), and what done looks like. Then claim it like any other.
+
 ## Claim
 
 1. Read the issue. If it has been started or closed, skip it.
