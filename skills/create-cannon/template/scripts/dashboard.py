@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One line per worker, and how busy the machine is.
+"""Every worker, what it is doing or waiting for, and how busy the machine is. What needs the user comes first.
 
   dashboard.py <run-dir>               # once
   dashboard.py <run-dir> --live [15]   # redrawn every 15 seconds, for a spare terminal; Ctrl-C ends it
@@ -40,24 +40,51 @@ def stage(flags, p, state, report):
     }.get(p['status'], (p['status'], None))
 
 
-def render(config, r, reading):
-    state, tasks, rows = r.state(), r.tasks(), []
-    wide = max([8, *(len(t['id']) for t in tasks)]) + 2
-    for t in tasks:
+NEEDS, BUSY, WAITS, OVER = ('✕', 31), ('◐', 36), ('…', 33), ('✓', 32)  # mark and colour, in the order shown
+KINDS = {'blocked': NEEDS, 'needs approval': NEEDS, 'on hold': NEEDS, 'gone': NEEDS, 'working': BUSY, 'running': BUSY, 'merged': OVER, 'closed': OVER}
+
+
+def bar(percent):
+    full = round(percent / 10)
+    return '█' * full + '░' * (10 - full)
+
+
+def cards(tasks, width, colour=False):
+    """Two lines per worker, or one for a finished one."""
+    def kind(t):
+        return NEEDS if t['word'].startswith('exited') else KINDS.get(t['word'], WAITS)
+    out, ids = [], max([len(t['id']) for t in tasks], default=0)
+    for t in sorted(tasks, key=lambda t: [NEEDS, BUSY, WAITS, OVER].index(kind(t))):
+        mark, code = kind(t)
+        over = kind(t) is OVER
+        right = (f"#{t['pr']}  " if t['pr'] else '') + t['word'] + ('' if over else f" · {t['age']}")
+        room = max(0, width - len(right) - 2)
+        line = (f"{mark} {t['id']:<{ids}}  {t['short']}"[:room].ljust(room) + '  ' + right)[:width]
+        out.append(f'\x1b[{code}m{line[:1]}\x1b[m{line[1:]}' if colour else line)
+        if t['latest'] and not over:
+            out.append(f"  {t['latest']}"[:width])
+    return out
+
+
+def render(config, r, reading, width=100, colour=False):
+    state, tasks = r.state(), []
+    for t in r.tasks():
         flags = state.get(t['id'], {})
         seen, text = ('closed', '') if flags.get('closed') else workers.observe(r, t)
         p, report = pr.for_branch(config, t['branch']), r.report(t['id'])
         minutes = int((datetime.now(timezone.utc) - datetime.fromisoformat(t['created_at'].replace('Z', '+00:00'))).total_seconds() // 60)
         said = [line.strip().lstrip('⏺ ') for line in text.splitlines() if line.strip().startswith('⏺ ') or (t['backend'] == 'headless' and line.strip())]
         word, waiting = stage(flags, p, seen, report)
-        rows.append(f"{t['id']:<{wide}}{t['short']:<28}{word:<16}{'#' + str(p['number']) if p else '-':<8}"
-                    f"{f'{minutes // 60}h{minutes % 60:02d}m':<8}{(waiting or (report['line'] if report else (said or [''])[-1]))[:70]}")
+        tasks.append({'id': t['id'], 'short': t['short'], 'word': word, 'pr': p and p['number'],
+                      'age': f'{minutes // 60}h{minutes % 60:02d}m' if minutes >= 60 else f'{minutes}m',
+                      'latest': waiting or (report['line'] if report else (said or [''])[-1])})
     count, cap = config['workers']['count'], state.get('_cannon', {}).get('cap')
     size = f'{cap} (set for this run)' if cap is not None else f"max, up to {config['max_mode']['ceiling']}" if count == 'max' else count
-    return '\n'.join([
-        f"{config['name']} {r.spec().get('run_id', '')} · {datetime.now().strftime('%H:%M')} · {len(r.active())} running of {size} · {len(r.queued())} queued"
-        f" · CPU {reading['cpu']:.0f}% busy · memory {reading['free']:.0f}% free · {r.watched()}",
-        f"{'TASK':<{wide}}{'SUMMARY':<28}{'STAGE':<16}{'PR':<8}{'AGE':<8}LATEST", *rows])
+    used = 100 - reading['free']
+    return '\n'.join([line[:width] for line in (
+        f"{config['name']} · {datetime.now().strftime('%H:%M')} · {len(r.active())} running of {size} · {len(r.queued())} queued · {r.watched()}",
+        f"CPU {bar(reading['cpu'])} {reading['cpu']:.0f}%    memory used {bar(used)} {used:.0f}%",
+        '')] + cards(tasks, width, colour))
 
 
 def main():
@@ -69,8 +96,11 @@ def main():
     every = int(args[2]) if len(args) == 3 else 15
     time.sleep(1)
     while live:
-        text, width = render(config, r, sampler.sample()), shutil.get_terminal_size().columns
-        print('\x1b[H\x1b[J' + '\n'.join(line[:width] for line in text.splitlines()), flush=True)
+        size = shutil.get_terminal_size()
+        lines = render(config, r, sampler.sample(), min(size.columns, 100), sys.stdout.isatty()).splitlines()
+        if len(lines) >= size.lines:
+            lines = [*lines[:size.lines - 2], '(more below: make this taller)'[:size.columns]]
+        print('\x1b[H\x1b[J' + '\n'.join(lines), flush=True)
         time.sleep(every)
     print(render(config, r, sampler.sample()))
 

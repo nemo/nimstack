@@ -15,6 +15,7 @@ SCRIPTS = os.path.join(HERE, '..', 'template', 'scripts')
 sys.dont_write_bytecode = True
 sys.path.insert(0, SCRIPTS)
 import config as settings  # noqa: E402
+import dashboard  # noqa: E402
 import pr  # noqa: E402
 import resources  # noqa: E402
 import watch  # noqa: E402
@@ -199,6 +200,33 @@ class PrAction(unittest.TestCase):
             self.assertIsNone(self.act(s, status, now=limit - 1))
             self.assertEqual(self.act(s, status, now=limit + 1)[0], 'wake')
             self.assertIsNone(self.act(s, status, now=limit + 99))
+
+
+class Dashboard(unittest.TestCase):
+    CARDS = [
+        {'id': 'A-1', 'short': 'finished', 'word': 'merged', 'pr': 6, 'age': '1h00m', 'latest': 'all done'},
+        {'id': 'A-2', 'short': 'coding', 'word': 'working', 'pr': None, 'age': '8m', 'latest': 'Writing the test'},
+        {'id': 'A-30', 'short': 'stuck', 'word': 'blocked', 'pr': None, 'age': '12m', 'latest': 'Retry for 24 h or 72 h?'},
+        {'id': 'A-4', 'short': 'checking', 'word': 'CI running', 'pr': 7, 'age': '34m', 'latest': 'waiting on CodeQL'},
+    ]
+
+    def test_what_needs_you_comes_first_and_finished_ones_take_one_line(self):
+        lines = dashboard.cards(self.CARDS, 50)
+        self.assertEqual([x[:6].split()[0] for x in lines if x[0] != ' '], ['✕', '◐', '…', '✓'])
+        self.assertEqual(len(lines), 7)
+        self.assertTrue(all(len(x) == 50 for x in lines if x[0] != ' '), lines)
+        self.assertRegex(lines[0], r'^✕ A-30  stuck +blocked · 12m$')
+        self.assertRegex(lines[4], r'^… A-4   checking +#7  CI running · 34m$')
+        self.assertNotIn('all done', ' '.join(lines))
+
+    def test_it_fits_any_width_and_colour_adds_no_width(self):
+        for width in (20, 40, 120):
+            plain = dashboard.cards(self.CARDS, width)
+            self.assertTrue(all(len(x) <= width for x in plain), plain)
+            self.assertEqual([re.sub(r'\x1b\[\d*m', '', x) for x in dashboard.cards(self.CARDS, width, colour=True)], plain)
+
+    def test_bars(self):
+        self.assertEqual([dashboard.bar(x) for x in (0, 38, 100)], ['░' * 10, '████░░░░░░', '█' * 10])
 
 
 class Screens(unittest.TestCase):
@@ -438,7 +466,7 @@ class Headless(InARepo):
         set_pr('bbb', 'SUCCESS')
         self.assertIn('1: PR #7 green, routine', self.cannon(*watching))
         self.cannon('watch', '--close', '1')
-        self.assertIn('1         s', self.cannon('dashboard'))
+        self.assertRegex(self.cannon('dashboard'), r'✓ 1  s +#7  closed')
         self.assertIn('not launched', self.cannon('watch', '--close', '3', ok=False))
 
     def test_the_live_dashboard_redraws_until_it_is_stopped(self):
@@ -449,7 +477,7 @@ class Headless(InARepo):
         self.addCleanup(p.stdout.close)
         self.addCleanup(p.kill)
         seen = ''
-        while seen.count('TASK') < 2:
+        while seen.count('CPU') < 2:
             line = p.stdout.readline()
             self.assertTrue(line, seen)
             seen += line
