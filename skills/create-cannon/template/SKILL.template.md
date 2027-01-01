@@ -49,6 +49,8 @@ Set up the run: `run_id="{{name}}-$(date +%Y%m%d-%H%M)-$(openssl rand -hex 2)"`,
 
 Apply `tracker.select`, or what the user asked for instead. Pick enough to keep the cannon full for a while, up to `run.max_issues`, and rank them.
 
+**No work without an issue.** If the user describes something instead of naming an issue, search the tracker for it, closed issues too. If there's no open one, file it as `references/tracker.md` says, before anything else. Their asking for the work is the permission to file it. The issue is how everyone else sees that a worker has it: you claim it and mark it in progress at launch (§2), and close it once it's merged (§4).
+
 Leave out an issue that:
 - is in progress or claimed, has an open PR, or has a branch on origin;
 - waits on another open issue;

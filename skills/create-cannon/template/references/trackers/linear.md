@@ -2,6 +2,10 @@
 
 Use the Linear MCP tools. `cannon.json` `tracker.select` says what to pick; `tracker` may also name the team, labels and states. Otherwise use the team's own In Progress and Done states.
 
+## File
+
+When the user asks for work that has no issue: create one in the team, in Backlog or the team's own unstarted state, with the labels `tracker.select` looks for. Say what's wrong or wanted, what you know (and whether anyone has confirmed it), and what done looks like. Then claim it like any other.
+
 ## Claim
 
 1. Read the issue. If it has been started or closed, skip it.
