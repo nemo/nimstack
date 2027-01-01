@@ -204,6 +204,13 @@
       "skillPath": "skills/engineering/tdd/SKILL.md",
       "computedHash": "e3e0f78ff1c2d52ffefa0378baa1e80e129d359288cf9a56f4e59afcd2aac86c"
     },
+    "tighten-up": {
+      "source": "nemo/nimstack",
+      "commit": "4dff67fbdb192c7ba8aa4101c466c2a7e0354869",
+      "sourceType": "github",
+      "skillPath": "skills/tighten-up/SKILL.md",
+      "computedHash": "19c5e00b19c8bf16548108fc65ce088f6d5da5fce16df9c35f3869dfdac64e03"
+    },
     "unslop": {
       "source": "cursor/plugins",
       "ref": "main",
