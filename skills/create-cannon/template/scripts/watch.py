@@ -34,7 +34,7 @@ REPEAT_ROOM_SECONDS = 15 * 60
 MAX_NUDGES = 3
 IDLE_POLLS = 5
 TELL = {
-    'red': 'COORDINATOR: CI failed on PR #{number} at {head}: {failed}. Find out why and fix it, or re-run it if the failure is not yours. '
+    'red': 'COORDINATOR: CI failed on PR #{number} at {head}: {checks}. Find out why and fix it, or re-run it if the failure is not yours. '
            'Then push and write your report again.',
     'conflict': 'COORDINATOR: PR #{number} now conflicts with its base, so CI will not run on it. Merge the latest base branch, re-run your '
                 'tests, push and write your report again.',
@@ -59,7 +59,7 @@ def pr_action(p, s, now):
     limit = CI_HUNG_SECONDS if status == 'pending' else STUCK_SECONDS if status in TELL else None
     if limit and now - s['pr_since'] > limit and not s['pr_flagged']:
         s['pr_flagged'] = True
-        return 'wake', f"PR #{p['number']} has been {status} for over {limit // 60} minutes"
+        return 'wake', f"PR #{p['number']} has been {status} for over {limit // 60} minutes" + (f" on {p['checks']}" if p['checks'] else '')
     return None
 
 
@@ -170,12 +170,11 @@ def main():
         return int(args[args.index(name) + 1]) if name in args else default
     poll, heartbeat = opt('--poll', 60), opt('--heartbeat', 1800)
     events, start = [], time.time()
-    # Keep the last run's readings, or a cannon that wakes often would never have enough to grow on.
-    sampler = resources.Sampler(s for s in r.state().get('_cannon', {}).get('samples', []) if start - s['at'] < 600)
+    sampler = resources.Sampler(r.state().get('_cannon', {}).get('sampler'))
     time.sleep(1)
     while True:
         sampler.sample()
-        r.flag('_cannon', samples=sampler.samples)
+        r.flag('_cannon', sampler=sampler.saved())
         for t in r.active():
             s = dict(r.state().get(t['id'], {}))
             events += [f"{t['id']}: {e}" for e in task_events(config, r, t, s, time.time())]

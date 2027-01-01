@@ -15,8 +15,8 @@ If the user wants to change an existing cannon, see the end.
 ## 1. Look first
 
 Find out what you can, so that you only ask what is the user's to decide:
-- **Repo:** `gh repo view --json nameWithOwner,defaultBranchRef,visibility,mergeCommitAllowed,squashMergeAllowed`.
-- **Tracker:** what CLAUDE.md, AGENTS.md or CONTRIBUTING.md say, issue ids in recent branches and commits, whether `gh issue list` has anything, and which tracker tools you have. Look at its real labels, states and projects, so the filter you suggest matches something.
+- **Repo:** `gh repo view --json nameWithOwner,defaultBranchRef,visibility,viewerPermission,mergeCommitAllowed,squashMergeAllowed`. Workers push branches to this repo, so without write access a cannon can't work here (it doesn't use forks): say so and stop. If the base branch needs signed commits, check that signing is set up and doesn't ask for anything. Check whether git ignores `.claude/`, which would keep the cannon on this machine.
+- **Tracker:** what CLAUDE.md, AGENTS.md or CONTRIBUTING.md say, issue ids in recent branches and commits, whether `gh issue list` has anything, and which tracker tools you have. Look at its real labels, states and projects, so the filter you suggest matches something. Read `<skill dir>/template/references/trackers/` `linear.md`, `github.md` or `other.md` before you write a filter. On a public GitHub repo it decides which issues are safe to pick.
 - **CI:** the checks on a few recent merged PRs (`gh pr list --state merged --limit 5 --json statusCheckRollup`), and which are required.
 - **Setup:** what a fresh worktree needs before tests run: install commands, `.env` files, submodules.
 - **How work is done here:** a skill or document a worker should follow, and what it says never to do.
@@ -44,7 +44,7 @@ Don't ask about the rest. Choose it, and show it in the summary.
 
 ## 3. Write it
 
-Write the settings to a file in a temporary folder. Leave out anything that is the default.
+Write the settings to a file in a temporary folder. Leave out anything that is the default; those are in `<skill dir>/template/scripts/config.py`.
 
 ```json
 {
@@ -86,12 +86,13 @@ Write the settings to a file in a temporary folder. Leave out anything that is t
 }
 ```
 
-- `tracker.kind` is `linear`, `github` or anything else. For anything else, how to reach it goes in `references/project.md`. `select` is read by an agent, so plain words or a query both work. Any other key under `tracker` is a note to the coordinator.
+- `tracker.kind` is `linear`, `github` or anything else. For anything else, how to reach it goes in `references/project.md`. `select` is read by an agent, so plain words or a query both work. If it's a query, keep the query apart from the prose, so it can be run as it is. Any other key under `tracker` is a note to the coordinator.
 - `harness` is the agent CLI workers run on: `auto` (the coordinator's own), `claude`, `codex` or `pi`. `models` is by harness. Without one, workers use that CLI's default.
 - `policy` values are `ask` or `auto`; `merge` and `merge_close_read` can also be `user` (they merge), and `file_followups` can be `report` (only list them). A rule's `do` is `auto`, `ask` or `hold`.
 - `setup` runs in each new worktree, and stops at the first command that fails. `CANNON_MAIN` is the main checkout.
 - `procedure` should name a file by path. A worker may be a different CLI from the one that knows your skills by name.
-- `pr.ci` is `"any"` (everything that reports must pass), `"none"`, or the checks or workflows that must. Name them if the repo has checks that are always red or don't matter.
+- `pr.ci` is `"any"` (everything that reports must pass), `"none"`, or the checks or workflows that must. Name them if the repo has checks that are always red or don't matter. Names must match exactly, and must run on every PR: one with a path filter leaves some PRs waiting forever.
+- If a rule depends on what a PR changes, add those paths to `risk_paths` too, so the diff gets read.
 - In path patterns `*` also matches `/`, so `*/auth/*` covers any depth below the top level. One starting with `!` takes paths back out: `!*.test.ts`.
 
 Show the user a short summary in words, not the JSON: what it picks, how many at once, where, with what permissions, and when it will ask. Once they agree:
@@ -100,14 +101,16 @@ Show the user a short summary in words, not the JSON: what it picks, how many at
 python3 "<skill dir>/scripts/create.py" <settings.json>
 ```
 
-Then put what the settings can't say in `.claude/skills/<name>/references/project.md`.
+It also links the skill from `.agents/skills/`, where Codex looks. Then put what the settings can't say in `.claude/skills/<name>/references/project.md`.
 
 ## 4. Check it
 
-From the repo:
-1. `python3 .claude/skills/<name>/scripts/watch.py --self-test`.
-2. Run the filter for real, and show the user the top few issues it would pick. If they look wrong, fix `select`.
-3. Write a one-task `spec.json` in a temporary folder for the first of them, and read what `launch.py <folder> --dry-run <ID>` prints, as the worker would. It starts nothing and claims nothing.
+The scripts are in `.claude/skills/<name>/scripts/`. From the repo:
+1. `watch.py --self-test`.
+2. Run the filter for real, and show the user the top few issues it would pick. If they look wrong, fix `select`. One that may already be fixed is fine: the worker checks that first.
+3. Write a one-task `spec.json` in a temporary folder for the first of them (the format is at the top of `launch.py`), and read what `launch.py <folder> --dry-run <ID>` prints, as the worker would. It starts nothing and claims nothing.
+4. Try the `setup` commands in a throwaway worktree, with `CANNON_MAIN` set, and remove it afterwards. Every worker depends on them.
+5. `pr.py <number>` on a recently merged PR. It should say `CI=green`. If it says `pending` and names a check, that name in `pr.ci` is wrong.
 
 Tell the user how to run it, and that the first run is best kept small. Leave committing to them unless they ask, and don't start the cannon.
 

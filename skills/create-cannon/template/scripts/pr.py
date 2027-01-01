@@ -20,7 +20,7 @@ WAITING = {'', 'PENDING', 'EXPECTED', 'QUEUED', 'IN_PROGRESS', 'WAITING', 'REQUE
 
 
 def ci(rollup, wanted):
-    """('green' | 'red' | 'pending', [failed check names])"""
+    """('green' | 'red' | 'pending', [the checks that failed, or that it is waiting on])"""
     if wanted == 'none':
         return 'green', []
     latest = {}
@@ -35,11 +35,12 @@ def ci(rollup, wanted):
     failed = [name for (_, name), v in latest.items() if v not in PASSED | WAITING]
     if failed:
         return 'red', failed
-    return ('pending', []) if absent or any(v in WAITING for v in latest.values()) else ('green', [])
+    waiting = [name for (_, name), v in latest.items() if v in WAITING] + absent
+    return ('pending', waiting) if waiting else ('green', [])
 
 
 def describe(config, p):
-    status, failed = ci(p.get('statusCheckRollup') or [], config['pr']['ci'])
+    status, checks = ci(p.get('statusCheckRollup') or [], config['pr']['ci'])
     if p['state'] != 'OPEN':
         status = p['state'].lower()
     elif p['mergeStateStatus'] == 'DIRTY':
@@ -47,7 +48,7 @@ def describe(config, p):
     elif p['mergeStateStatus'] == 'UNKNOWN' and status == 'green':
         status = 'pending'  # GitHub is still working out whether it merges
     return {'number': p['number'], 'url': p['url'], 'head': p['headRefOid'], 'merge': p['mergeStateStatus'],
-            'status': status, 'failed': ', '.join(failed)}
+            'status': status, 'checks': ', '.join(checks)}
 
 
 def for_branch(config, branch):
@@ -84,5 +85,6 @@ if __name__ == '__main__':
     if not record:
         raise SystemExit('could not read the PR from GitHub')
     info = describe(settings, record)
-    print(f"#{info['number']} {info['status']}  head={info['head']}  merge={info['merge']}" + (f"  failed: {info['failed']}" if info['failed'] else ''))
+    passed, checks = ci(record.get('statusCheckRollup') or [], settings['pr']['ci'])
+    print(f"#{info['number']} {info['status']}  head={info['head']}  merge={info['merge']}  CI={passed}" + (f" ({', '.join(checks)})" if checks else ''))
     print(verdict(settings, info['number']))

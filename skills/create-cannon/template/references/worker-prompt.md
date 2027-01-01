@@ -17,7 +17,7 @@ Stop and report BLOCKED, don't guess, if doing it right needs:
 
 Never merge, apply a migration, change production, close the issue, touch its claim, use a bare `git stash`, or control the terminal app you run in.
 {{never}}
-The same run is also working on {{others}}, each in its own worktree. Leave those alone.
+{{others}}
 
 When the PR is open and up to date with the base, write your report and stop. Don't wait for CI: a script watches it. If CI fails or the PR conflicts you'll get a message starting "COORDINATOR:". Deal with it, push, and write the report again.
 

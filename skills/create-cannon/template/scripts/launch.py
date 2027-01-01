@@ -16,7 +16,6 @@ picked, then add each claim as you win it, just before launching.
      "tier": "easy",                      # optional: easy or hard (default), see workers.models
      "model": "...", "effort": "...",     # optional, override the tier
      "deliverable": "...",                # optional, when it isn't the usual one
-     "allow_existing_branch": true,       # optional
      "dropped": true}                     # lost claim, or the user said no
   ]
 }
@@ -52,6 +51,7 @@ def prompt_for(config, r, task, where):
 
     def bullets(items):
         return '\n'.join(f'- {x}' for x in items)
+    others = [t['id'] for t in r.spec()['tasks'] if t['id'] != task['id'] and not t.get('dropped')]
     how = 'native' if where == 'native' else 'script' if config['workers']['setup'] else 'none'
     values = {
         'url': '', 'deliverable': brief['deliverable'], **task,
@@ -59,7 +59,7 @@ def prompt_for(config, r, task, where):
         'procedure': brief['procedure'] or 'Follow the repo\'s own instructions (CLAUDE.md, AGENTS.md, CONTRIBUTING.md). Test what you change.',
         'stops': bullets([*policy['worker_stops_for'], 'a product decision the issue doesn\'t settle']),
         'never': bullets(brief['never']),
-        'others': ', '.join(t['id'] for t in r.spec()['tasks'] if t['id'] != task['id']) or 'nothing else',
+        'others': f"The same run is also working on {', '.join(others)}, each in its own worktree. Leave those alone." if others else '',
         'report': r.task_file(task['id'], 'report.md'),
         'setup': SETUP[how].format(base=base, branch=task['branch'], script=r.task_file(task['id'], 'setup.sh'), log=r.task_file(task['id'], 'setup.log')),
     }
@@ -98,7 +98,7 @@ def refusal(config, r, task):
     remote = settings.run(['git', 'ls-remote', '--heads', 'origin', task['branch']])
     if remote.returncode:
         return f'could not read origin: {remote.stderr.strip()[:200]}'
-    if remote.stdout.strip() and not task.get('allow_existing_branch'):
+    if remote.stdout.strip():
         return f"branch {task['branch']} already exists on origin"
     return None
 

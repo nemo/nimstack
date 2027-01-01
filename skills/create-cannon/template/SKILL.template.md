@@ -93,7 +93,7 @@ Show the user the dashboard when something changes or they ask.
 
 ## 4. Merge
 
-A **routine** PR has been checked by the worker and CI, so read its report, not its diff. Does it match the issue? Does anything in `handoff` or `checks` need the user?
+A **routine** PR has been checked by the worker and CI, so read its report, not its diff. Does it match the issue? Does anything in `handoff` or `checks` need the user? Then check the `rules` against the files it changes: `gh pr diff <N> --name-only`.
 
 **READ CLOSELY** means a risk path or a big diff. Read the diff. Does it do what the issue asks and nothing else? Do its tests check behaviour? If something is wrong, send the worker specific feedback.
 

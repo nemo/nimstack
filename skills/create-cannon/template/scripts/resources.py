@@ -4,8 +4,8 @@
   resources.py              # one reading, over two seconds
   resources.py --self-test  # can this machine be measured?
 
-CPU is the busy share of all cores between two readings of the kernel's own counters, so the
-watcher's readings average the whole minute between polls. Memory is what the kernel says can
+CPU is the busy share of all cores between two readings of the kernel's own counters, so each
+reading averages all the time since the one before, including while the watcher wasn't running. Memory is what the kernel says can
 still be handed out, not "unused" memory, which is near zero on a healthy machine.
 """
 import ctypes
@@ -20,6 +20,8 @@ from config import run  # noqa: E402
 
 WINDOW = 5  # readings the decision looks at
 NEEDED = 3
+BRIEF = 20      # seconds: a reading over less is for show, since one command can fill it
+STALE = 600
 
 
 def cpu_ticks():
@@ -54,15 +56,23 @@ def memory():
 
 
 class Sampler:
-    def __init__(self, samples=()):
-        self.ticks, self.samples = cpu_ticks(), list(samples)
+    def __init__(self, saved=None):
+        """`saved` continues from an earlier run of the watcher, so one that wakes often still gathers readings."""
+        if not saved or not 0 <= time.time() - saved['at'] < STALE:
+            saved = {'at': time.time(), 'ticks': cpu_ticks(), 'samples': []}
+        self.at, self.ticks, self.samples = saved['at'], saved['ticks'], saved['samples']
+
+    def saved(self):
+        return {'at': self.at, 'ticks': self.ticks, 'samples': self.samples}
 
     def sample(self):
-        ticks = cpu_ticks()
+        now, ticks = time.time(), cpu_ticks()
         free, pressure = memory()
-        self.samples.append({'at': time.time(), 'cpu': busy_percent(self.ticks, ticks), 'free': free, 'pressure': pressure})
-        self.ticks, self.samples = ticks, self.samples[-WINDOW:]
-        return self.samples[-1]
+        reading = {'at': now, 'cpu': busy_percent(self.ticks, ticks), 'free': free, 'pressure': pressure, 'brief': now - self.at < BRIEF}
+        self.samples = [*(s for s in self.samples if not s['brief']), reading][-WINDOW:]
+        if not reading['brief']:
+            self.at, self.ticks = now, ticks  # otherwise the next reading covers this time too
+        return reading
 
 
 def room(config, active, samples, last_launch, now, cap=None):
@@ -78,7 +88,7 @@ def room(config, active, samples, last_launch, now, cap=None):
     if active < m['start']:
         return max(0, min(m['start'], limit) - active), 'starting size'
     # Only readings taken after the newest worker's installs settled say what it costs.
-    recent = [s for s in samples if s['at'] >= last_launch + m['settle_seconds']]
+    recent = [s for s in samples if not s['brief'] and s['at'] >= last_launch + m['settle_seconds']]
     if len(recent) < NEEDED:
         return 0, 'measuring the newest worker'
     cpu, free = sum(s['cpu'] for s in recent) / len(recent), min(s['free'] for s in recent)

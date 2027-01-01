@@ -45,9 +45,9 @@ class Config(unittest.TestCase):
 class Room(unittest.TestCase):
     MAX = cfg(workers={'count': 'max'})
 
-    def room(self, active, cpu=20, free=60, pressure=False, readings=5, since_launch=600, cap=None, config=None):
+    def room(self, active, cpu=20, free=60, pressure=False, readings=5, since_launch=600, cap=None, config=None, brief=False):
         now = 10000
-        samples = [{'at': now - 60 * i, 'cpu': cpu, 'free': free, 'pressure': pressure} for i in reversed(range(readings))]
+        samples = [{'at': now - 60 * i, 'cpu': cpu, 'free': free, 'pressure': pressure, 'brief': brief} for i in reversed(range(readings))]
         return resources.room(config or self.MAX, active, samples, now - since_launch, now, cap)[0]
 
     def test_a_fixed_size_refills_whatever_the_load(self):
@@ -76,6 +76,18 @@ class Room(unittest.TestCase):
         self.assertEqual(self.room(0, cap=0), 0)
         self.assertEqual(self.room(3, cap=5, config=cfg(workers={'count': 3})), 2)
 
+    def test_brief_readings_decide_nothing(self):
+        self.assertEqual(self.room(3, brief=True), 0)
+
+    def test_a_reading_covers_the_time_since_the_last_long_one(self):
+        earlier = {'at': time.time() - 100, 'ticks': resources.cpu_ticks(), 'samples': []}
+        sampler = resources.Sampler(earlier)
+        self.assertFalse(sampler.sample()['brief'])
+        self.assertTrue(sampler.sample()['brief'])
+        self.assertTrue(sampler.sample()['brief'])
+        self.assertEqual(len(resources.Sampler(sampler.saved()).samples), 2)
+        self.assertEqual(resources.Sampler({**earlier, 'at': time.time() - 9999}).samples, [])
+
     def test_counters_that_wrap(self):
         wrapped = 2 ** 32
         self.assertAlmostEqual(resources.busy_percent((wrapped - 50, [wrapped - 50, 0, 0, 0]), (0, [0, 50, 0, 0])), 50)
@@ -96,7 +108,7 @@ class Ci(unittest.TestCase):
     def test_named(self):
         rollup = [check('test', 'SUCCESS', 'CI'), check('flaky', 'FAILURE', 'Other')]
         self.assertEqual(pr.ci(rollup, ['CI'])[0], 'green')
-        self.assertEqual(pr.ci(rollup, ['CI', 'lint'])[0], 'pending')
+        self.assertEqual(pr.ci(rollup, ['CI', 'lint']), ('pending', ['lint']))
         self.assertEqual(pr.ci([], 'none')[0], 'green')
 
     def test_a_rerun_replaces_the_failure(self):
@@ -116,9 +128,42 @@ class Ci(unittest.TestCase):
         self.assertEqual([close('src/a.py', 100), close('src/a.py', 101), close('docs/a.md', 900), close('db/x/y.sql', 1), close('db/a.md', 1)], [False, True, False, True, False])
 
 
+class RoomEvent(unittest.TestCase):
+    def event(self, launched, queued, now=10000, spec=(), **over):
+        with tempfile.TemporaryDirectory() as d:
+            ids = [str(i) for i in range(launched + queued)]
+            settings.write_json(f'{d}/spec.json', {'tasks': [{'id': i} for i in ids], **dict(spec)})
+            settings.write_json(f'{d}/tasks.json', [{'id': i, 'created_at': '1970-01-01T00:00:00Z'} for i in ids[:launched]])
+            settings.write_json(f'{d}/state.json', {'_cannon': self.saved})
+            samples = [{'at': now - 60 * i, 'cpu': 50, 'free': 60, 'pressure': False, 'brief': False} for i in range(5)]
+            out = watch.room_event(cfg(**over), settings.Run(d), samples, now)
+            self.saved = settings.read_json(f'{d}/state.json', {}).get('_cannon', {})
+            return out
+
+    def setUp(self):
+        self.saved = {}
+
+    def test_it_names_the_next_tasks_and_repeats_only_after_a_while(self):
+        self.assertIn('ROOM for 2 more', self.event(1, 3))
+        self.assertIsNone(self.event(1, 3, now=10060))
+        self.assertIn('queue: 1, 2.', self.event(1, 3, now=10000 + watch.REPEAT_ROOM_SECONDS))
+
+    def test_limits(self):
+        self.assertIn('ROOM for 1 more', self.event(1, 3, run={'max_issues': 2}))
+        self.assertIsNone(self.event(2, 3, run={'max_issues': 2}))
+        self.assertIsNone(self.event(1, 0, spec={'no_more': True}))
+
+    def test_growing_past_the_line_asks_unless_the_user_set_a_size(self):
+        big = {'workers': {'count': 'max'}, 'policy': {'grow_past': 4}}
+        self.assertNotIn('ASK', self.event(3, 3, **big))
+        self.assertIn('ASK THE USER FIRST: this goes past 4', self.event(4, 3, **big))
+        self.saved = {'cap': 8}
+        self.assertNotIn('ASK', self.event(4, 3, **big))
+
+
 class PrAction(unittest.TestCase):
     def act(self, s, status, head='abc', now=0):
-        return watch.pr_action({'number': 1, 'status': status, 'head': head, 'failed': 't'}, s, now)
+        return watch.pr_action({'number': 1, 'status': status, 'head': head, 'checks': 't'}, s, now)
 
     def test_each_state_is_reported_once_per_head(self):
         s = {}
@@ -172,10 +217,10 @@ import json, os, sys
 a = sys.argv[1:]
 open(os.environ['FAKE'] + '/rex.args', 'a').write(json.dumps(a) + '\\n')
 if a[0] == 'new': print(json.dumps({'session_id': 's1'}))
-elif a[:2] == ['api', 'call']: print(json.dumps({'blocks': [{'block_id': 'b1'}]}))
+elif a[:2] == ['block', 'ls']: print('b1')
 elif a[0] == 'capture': print(open(os.environ['FAKE'] + '/screen').read())
 elif a[:2] == ['block', 'call']: print(json.dumps({'records': []}))
-elif a[0] == 'ls': print(json.dumps({'sessions': [{'label': '#9 taken'}]}))
+elif a[0] == 'ls': print(json.dumps({'sessions': [{'label': '9 taken'}]}))
 '''
 HERDR = '''#!/usr/bin/env python3
 import json, os, subprocess, sys
@@ -236,11 +281,11 @@ class InARepo(unittest.TestCase):
 
     def spec(self, *ids, **extra):
         os.makedirs(f'{self.tmp}/run', exist_ok=True)
-        tasks = [{'id': i, 'title': 'T', 'branch': f"fix-{i.strip('#')}", 'short': 's', 'notes': 'n', 'scope': 'c', 'claim': 'x', **extra} for i in ids]
+        tasks = [{'id': i, 'title': 'T', 'branch': f"fix-{i}", 'short': 's', 'notes': 'n', 'scope': 'c', 'claim': 'x', **extra} for i in ids]
         self.put(f'{self.tmp}/run/spec.json', json.dumps({'run_id': 'demo-1', 'tasks': tasks}))
 
     def report(self, i, text):
-        self.put(f"{self.tmp}/run/{i.strip('#')}/report.md", text)
+        self.put(f"{self.tmp}/run/{i}/report.md", text)
 
     def until(self, test):
         for _ in range(100):
@@ -290,8 +335,8 @@ class Create(InARepo):
 class Headless(InARepo):
     def start(self, kind, **workers_config):
         self.create(workers={'backends': ['headless'], 'harness': kind, 'setup': ['echo "$CANNON_MAIN" > made', 'false', 'echo no > never'], **workers_config})
-        self.spec('#1', '#2')
-        return json.loads(self.cannon('launch', "'#1'").splitlines()[-1])
+        self.spec('1', '2')
+        return json.loads(self.cannon('launch', '1').splitlines()[-1])
 
     def test_a_claude_worker_from_launch_to_cleanup(self):
         out = self.start('claude')
@@ -303,80 +348,80 @@ class Headless(InARepo):
         self.assertEqual(self.sh('git -C ' + tree + ' rev-parse --abbrev-ref @{u}', ok=False).count('no upstream'), 1)
         prompt = self.get(f'{self.tmp}/run/1/prompt.md')
         self.assertNotIn('{{', prompt)
-        self.assertIn('#2', prompt)
+        self.assertIn('also working on 2,', prompt)
 
         # A message waits for the turn to end, and then the watcher delivers it.
-        self.assertIn('queued', self.cannon('send', "'#1'", '--text', '"COORDINATOR: hi"'))
+        self.assertIn('queued', self.cannon('send', '1', '--text', '"COORDINATOR: hi"'))
         self.put(f'{self.fake}/go', '')
         self.until(lambda: os.path.exists(f'{self.tmp}/run/1/exit'))
         self.cannon('watch', '--poll 1 --heartbeat 0')
-        self.until(lambda: 'got: COORDINATOR: hi' in self.cannon('peek', "'#1'"))
+        self.until(lambda: 'got: COORDINATOR: hi' in self.cannon('peek', '1'))
         args = self.get(f'{self.fake}/claude.args')
         self.assertIn('--permission-mode auto', args)
         self.assertEqual(len(set(re.findall(r'--(?:session-id|resume) (\S+)', args))), 1)
         self.assertIn('exited 0 with no report', self.cannon('watch', '--poll 1 --heartbeat 0'))
 
         self.sh(f'rm {tree}/made')
-        self.assertIn('SAFE', self.cannon('cleanup', "'#1'"))
+        self.assertIn('SAFE', self.cannon('cleanup', '1'))
         self.sh(f'git -C {tree} commit -q --allow-empty -m work')
-        self.assertIn('1 commits not on origin', self.cannon('cleanup', "'#1'"))
+        self.assertIn('1 commits not on origin', self.cannon('cleanup', '1'))
         self.sh(f'git -C {tree} push -q origin HEAD')
-        remove = self.cannon('cleanup', "'#1'").splitlines()[-1]
+        remove = self.cannon('cleanup', '1').splitlines()[-1]
         self.sh(remove)
         self.assertFalse(os.path.exists(tree))
 
     def test_a_codex_worker_resumes_its_thread(self):
         self.assertNotIn('error', self.start('codex'))
         self.until(lambda: os.path.exists(f'{self.tmp}/run/1/exit'))
-        self.assertIn('resumed', self.cannon('send', "'#1'", '--text', 'more'))
+        self.assertIn('resumed', self.cannon('send', '1', '--text', 'more'))
         self.until(lambda: 'resume' in self.get(f'{self.fake}/codex.args'))
         self.assertRegex(self.get(f'{self.fake}/codex.args'), r'exec resume .*workspace-write.* th-1 -')
 
     def test_refusals_create_nothing(self):
         self.start('codex', count=2)
-        self.assertIn('already launched', self.cannon('launch', "'#1'"))
-        self.spec('#1', '#2', claim='')
-        self.assertIn('not claimed', self.cannon('launch', "'#2'"))
-        self.spec('#1', '#2')
+        self.assertIn('already launched', self.cannon('launch', '1'))
+        self.spec('1', '2', claim='')
+        self.assertIn('not claimed', self.cannon('launch', '2'))
+        self.spec('1', '2')
         self.put(f'{self.fake}/prs.json', '[{"url":"http://pr"}]')
-        self.assertIn('open PR', self.cannon('launch', "'#2'"))
+        self.assertIn('open PR', self.cannon('launch', '2'))
         self.put(f'{self.fake}/prs.json', '[]')
         self.sh('git push -q origin main:fix-2')
-        self.assertIn('exists on origin', self.cannon('launch', "'#2'"))
+        self.assertIn('exists on origin', self.cannon('launch', '2'))
         self.sh('git push -q origin :fix-2 && git branch fix-9 && git worktree add -q ../w9 fix-9')
-        self.spec('#1', '#9')
-        self.assertIn('already has branch', self.cannon('launch', "'#9'"))
+        self.spec('1', '9')
+        self.assertIn('already has branch', self.cannon('launch', '9'))
         self.cannon('watch', '--size 1')
-        self.assertIn('full at 1', self.cannon('launch', "'#9'"))
-        self.assertIn('not in spec.json', self.cannon('launch', "'#5'", ok=False))
+        self.assertIn('full at 1', self.cannon('launch', '9'))
+        self.assertIn('not in spec.json', self.cannon('launch', '5', ok=False))
         self.assertEqual(len(json.loads(self.get(f'{self.tmp}/run/tasks.json'))), 1)
 
     def test_reports_prs_and_room(self):
         self.start('codex', count=2)
         self.until(lambda: os.path.exists(f'{self.tmp}/run/1/exit'))
         watching = ('watch', '--poll 1 --heartbeat 0')
-        self.report('#1', 'BLOCKED\nreason: which one?\n')
+        self.report('1', 'BLOCKED\nreason: which one?\n')
         out = self.cannon(*watching)
-        self.assertIn('#1: BLOCKED: which one?', out)
+        self.assertIn('1: BLOCKED: which one?', out)
         self.assertIn('ROOM for 1 more', out)
-        self.assertIn('queue: #2', out)
+        self.assertIn('queue: 2', out)
         self.assertIn('heartbeat', self.cannon(*watching))
-        self.cannon('send', "'#1'", '--text', 'that-one')
+        self.cannon('send', '1', '--text', 'that-one')
         self.assertFalse(os.path.exists(f'{self.tmp}/run/1/report.md'))
         self.until(lambda: os.path.exists(f'{self.tmp}/run/1/exit'))
 
         def set_pr(head, conclusion):
             self.put(f'{self.fake}/prs.json', json.dumps([{'number': 7, 'url': 'u', 'state': 'OPEN', 'headRefOid': head, 'mergeStateStatus': 'CLEAN', 'statusCheckRollup': [check('t', conclusion)]}]))
-        self.report('#1', 'DONE\nsummary: fixed\n')
+        self.report('1', 'DONE\nsummary: fixed\n')
         set_pr('aaa', 'FAILURE')
         self.assertIn('heartbeat', self.cannon(*watching))  # the worker is told, not the coordinator
         self.until(lambda: self.get(f'{self.fake}/codex.args').count('resume') == 2)
         self.until(lambda: os.path.exists(f'{self.tmp}/run/1/exit'))
         set_pr('bbb', 'SUCCESS')
-        self.assertIn('#1: PR #7 green, routine', self.cannon(*watching))
-        self.cannon('watch', '--close', "'#1'")
-        self.assertIn('#1        s', self.cannon('dashboard'))
-        self.assertIn('not launched', self.cannon('watch', '--close', "'#3'", ok=False))
+        self.assertIn('1: PR #7 green, routine', self.cannon(*watching))
+        self.cannon('watch', '--close', '1')
+        self.assertIn('1         s', self.cannon('dashboard'))
+        self.assertIn('not launched', self.cannon('watch', '--close', '3', ok=False))
 
     def test_an_empty_queue_is_mentioned_once(self):
         self.create(workers={'backends': ['headless'], 'harness': 'codex'})
@@ -389,38 +434,38 @@ class Terminals(InARepo):
     def calls(self, tool):
         return [json.loads(line) for line in self.get(f'{self.fake}/{tool}.args').splitlines()]
 
-    def go(self, ids=("'#1'",), **env):
+    def go(self, ids=('1',), **env):
         self.env.update(env)
         self.create(workers={'harness': 'claude', 'permissions': 'bypass'})
-        self.spec('#1', '#9')
+        self.spec('1', '9')
         return self.cannon('launch', *ids)
 
     def test_rex(self):
-        out = self.go(("'#1'", "'#9'"), REX_BLOCK='me')
+        out = self.go(('1', '9'), REX_BLOCK='me')
         self.assertIn('"session": "s1"', out)
         self.assertIn('already labelled', out)
         new = next(c for c in self.calls('rex') if c[0] == 'new')
-        self.assertEqual(new[1:4], ['#1 s', '--cwd', f'{self.tmp}/home/worktrees/repo/fix-1'])
+        self.assertEqual(new[1:4], ['1 s', '--cwd', f'{self.tmp}/home/worktrees/repo/fix-1'])
         self.assertIn('--dangerously-skip-permissions', new[-1])
-        self.assertIn('sent', self.cannon('send', "'#1'", '--text', '"two words"'))
+        self.assertIn('sent', self.cannon('send', '1', '--text', '"two words"'))
         self.assertEqual(self.calls('rex')[-2:], [['send', '-b', 'b1', 'two words'], ['send-key', '-b', 'b1', 'enter']])
         self.put(f'{self.fake}/screen', 'Do you want to proceed?\n❯ 1. Yes')
         self.assertIn('permission prompt', self.cannon('watch', '--poll 1 --heartbeat 0'))
-        self.assertIn('answer that first', self.cannon('send', "'#1'", '--text', '"two words"', ok=False))
-        self.cannon('send', "'#1'", '--text', '1')
+        self.assertIn('answer that first', self.cannon('send', '1', '--text', '"two words"', ok=False))
+        self.cannon('send', '1', '--text', '1')
         self.assertEqual(self.calls('rex')[-1], ['send', '-b', 'b1', '1'])
-        self.assertIn('session kill s1', self.cannon('cleanup', "'#1'"))
+        self.assertIn('session kill s1', self.cannon('cleanup', '1'))
 
     def test_herdr(self):
         self.assertIn('"ws": "w1"', self.go(HERDR_ENV='1'))
         sent = next(c for c in self.calls('herdr') if c[:2] == ['agent', 'prompt'])
-        self.assertIn('Resolve issue #1', sent[-1])
-        self.cannon('send', "'#1'", '--text', '1')
+        self.assertIn('Resolve issue 1,', sent[-1])
+        self.cannon('send', '1', '--text', '1')
         self.assertEqual(self.calls('herdr')[-1], ['agent', 'send-keys', 'w1:p1', '1'])
         self.put(f'{self.fake}/screen', 'Teach auto mode?\n❯ 1. Yes\n  2. Not now')
-        self.cannon('send', "'#1'", '--text', 'hi')
+        self.cannon('send', '1', '--text', 'hi')
         self.assertEqual(self.calls('herdr')[-2:], [['agent', 'send-keys', 'w1:p1', 'esc'], ['agent', 'prompt', 'w1:p1', 'hi']])
-        self.assertIn('herdr worktree remove --force --workspace w1', self.cannon('cleanup', "'#1'"))
+        self.assertIn('herdr worktree remove --force --workspace w1', self.cannon('cleanup', '1'))
 
     def test_a_fresh_coordinator(self):
         self.create(workers={'harness': 'claude', 'models': {'claude': {'hard': 'haiku'}}})
@@ -436,7 +481,7 @@ class Terminals(InARepo):
         self.assertIn('isolated in its own worktree', out['next'])
         self.assertIn('git switch -c fix-1 --no-track origin/main', self.get(f'{self.tmp}/run/1/prompt.md'))
         self.assertNotIn('"next"', self.get(f'{self.tmp}/run/tasks.json'))
-        self.report('#1', 'DONE\nsummary: ok\n')
+        self.report('1', 'DONE\nsummary: ok\n')
         self.put(f'{self.fake}/prs.json', json.dumps([{'number': 7, 'url': 'u', 'state': 'OPEN', 'headRefOid': 'a', 'mergeStateStatus': 'DIRTY', 'statusCheckRollup': []}]))
         self.assertIn('pass this on', self.cannon('watch', '--poll 1 --heartbeat 0'))
 

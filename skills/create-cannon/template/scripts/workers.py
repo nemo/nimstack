@@ -216,11 +216,10 @@ def start_in_rex(label, path, kind, args, prompt_file):
     if error:
         return {}, f'rex new: {error}'
     session = json.loads(out)['session_id']
-    out, error = rex('api', 'call', 'session.list_blocks', json.dumps({'session_id': session}))
-    blocks = json.loads(out).get('blocks', []) if not error else []
-    if not blocks:
+    out, error = rex('block', 'ls', '-s', session, '--quiet', '--short=false')
+    if error or not out.strip():
         return {'session': session}, f'the Rex session has no terminal: {error}'
-    return {'session': session, 'block': blocks[0]['block_id']}, None
+    return {'session': session, 'block': out.split()[0]}, None
 
 
 def rex_status(block):
@@ -400,7 +399,7 @@ def send(config, r, t, text):
         if state == 'approval':
             return False, 'it is waiting on a prompt; answer that first'
         if TIP.search(screen[-1500:]):
-            _, error = herdr('agent', 'send-keys', t['term'], 'esc') if t['backend'] == 'herdr' else rex('send-key', '-b', t['block'], 'escape')
+            _, error = herdr('agent', 'send-keys', t['term'], 'esc') if t['backend'] == 'herdr' else rex('send', '-b', t['block'], '\x1b')
             if error:
                 return False, f'a tip is in the way and could not be closed: {error}'
             time.sleep(0.5)
