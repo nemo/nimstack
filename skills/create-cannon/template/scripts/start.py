@@ -3,8 +3,9 @@
 
   start.py "<what the user asked for>"
 
-A coordinator re-reads its whole context on every call, so one started inside a long session, or
-with every connector loaded, pays for that all run. Outside herdr and Rex, stay where you are.
+Only for when the user asks for a separate coordinator: normally the session they ran the skill in
+coordinates. A fresh one costs less to run, because it doesn't re-read a long conversation on
+every call. It needs herdr or Rex.
 """
 import os
 import sys
@@ -24,7 +25,7 @@ def main():
     # The user's own default model coordinates; only workers get one picked for them.
     args = workers.agent_args({**config, 'workers': {**config['workers'], 'models': {}, 'effort': None, 'args': []}}, kind, {}, settings.HOME)
     skill = os.path.join(os.path.dirname(settings.HERE), 'SKILL.md')
-    prompt = f'Coordinate a {name} run, following {skill}. start.py started you, so skip "Start lean". The request: {sys.argv[1]}'
+    prompt = f'Coordinate a {name} run, following {skill}. You are the separate coordinator the user asked for, so do not open another. The request: {sys.argv[1]}'
     if os.environ.get('HERDR_ENV') == '1':
         tab, error = workers.herdr('tab', 'create', '--workspace', os.environ['HERDR_WORKSPACE_ID'], '--cwd', root, '--label', name, '--focus')
         place = tab and tab['root_pane']['pane_id']

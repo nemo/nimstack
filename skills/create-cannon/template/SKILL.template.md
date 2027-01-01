@@ -37,9 +37,9 @@ These hold whatever the settings say, and only the user can lift one, for one na
 - Never approve a worker's permission prompt that reaches outside its own worktree and run folder.
 - Never merge a PR that isn't green, or that has changed since you checked it.
 
-## 0. Start lean
+## 0. Start
 
-You re-read your whole context on every call. In herdr or Rex, unless `start.py` started this session, run `scripts/start.py "<the user's request>"`, say where the coordinator is, and stop. Stay here if the user asks you to, or if you're in neither.
+This session is the coordinator. Only if the user asks for a separate one, run `scripts/start.py "<the user's request>"`, which opens it in a new herdr tab or Rex session, say where it is, and stop.
 
 First run `finish.py` with no arguments. If it lists a run that nobody is watching, show the user and offer to take it over before starting another. To take one over, read its `spec.json`, `tasks.json` and reports, skip §1 and §2, and start its watcher (§3).
 
