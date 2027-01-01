@@ -40,5 +40,5 @@ Update later with `npx skills update -g`.
 ## Changing the set
 
 - **Add or remove an upstream skill:** edit `skills.txt`, then regenerate `skills-lock.json` (see below).
-- **Make one of my own, or fork an upstream one:** put it in `skills/<name>/SKILL.md` and drop it from `skills.txt`.
-- **Regenerate the lock file:** in an empty directory, run `bash /path/to/nimstack/install.sh --project`, then copy its `skills-lock.json` here.
+- **Make one of my own, or fork an upstream one:** put it in `skills/<name>/SKILL.md` and drop it from `skills.txt`. Commit it, then run `python3 scripts/lock.py` and commit `skills-lock.json`. A push with a stale lock is refused by the pre-push hook (`git config core.hooksPath .githooks`) and fails CI.
+- **Regenerate the upstream entries in the lock file:** in an empty directory, run `bash /path/to/nimstack/install.sh --project`, then copy its `skills-lock.json` here.
