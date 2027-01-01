@@ -5,7 +5,7 @@ description: Explore names for a company, product or brand with many models at o
 
 # naming
 
-A cost-capped pipeline in `tool/`, next to this file (installed: `~/.claude/skills/naming/tool`).
+A cost-capped pipeline in `tool/`, next to this file.
 Roughly a dozen OpenRouter models propose naming angles and then generate names for each one.
 The tool filters them and checks every `.com` (RDAP plus Fastly Domain Research, covering
 premium and aftermarket prices). A judge model scores the survivors, two "more like these"
@@ -15,10 +15,13 @@ rounds refine the list, and the top names get a USPTO search. The output is a ru
 `tool/README.md` has the full pipeline and budget rules. Read it only when you need detail
 beyond this file.
 
+`<skill dir>` below is the absolute path of the folder containing this `SKILL.md`. It depends on where the skill is installed (user level or inside a project), so fill it in from the path this file was loaded from.
+Run the commands from the user's project, not from the skill folder.
+
 ## One-time setup
 
 ```bash
-T=~/.claude/skills/naming/tool
+T="<skill dir>/tool"
 [ -d "$T/node_modules/yaml" ] || (cd "$T" && npm ci --omit=dev)
 ls ~/.config/naming/.env
 ```
@@ -32,7 +35,7 @@ then `~/.config/naming/.env` (override the folder with `NAMING_HOME`):
 - `SIGNA_API_KEY` (optional). Without it, the USPTO search uses the tmsearch.uspto.gov backend.
 
 If the keys are missing, ask the user to put them in `~/.config/naming/.env`, using
-`tool/.env.example` as the template. Never ask them to paste keys into the chat.
+`<skill dir>/tool/.env.example` as the template. Never ask them to paste keys into the chat.
 
 ## Workflow
 
@@ -42,7 +45,7 @@ If the keys are missing, ask the user to put them in `~/.config/naming/.env`, us
    from (including the old brand, competitors and sibling brands).
 
 2. **Write the brief** as `briefs/<slug>.md` in the current project, or in a folder the user
-   names. Start from `tool/examples/brief.example.md`. YAML frontmatter, then short prose:
+   names. Start from `<skill dir>/tool/examples/brief.example.md`. YAML frontmatter, then short prose:
 
    | Field | Default | Notes |
    | --- | --- | --- |
@@ -63,18 +66,19 @@ If the keys are missing, ask the user to put them in `~/.config/naming/.env`, us
    choices they may want to change: the vibe, the length cap, the avoid list and the budget.
 
 4. **Preview the plan.** It spends nothing:
-   `node ~/.claude/skills/naming/tool/bin/naming.mjs plan briefs/<slug>.md`.
+   `node "<skill dir>/tool/bin/naming.mjs" plan briefs/<slug>.md`.
    It prints the roster, the budget split and the matrix size.
 
 5. **Run it in the background.** A $10 run takes about 25 minutes.
 
    ```bash
-   node ~/.claude/skills/naming/tool/bin/naming.mjs run briefs/<slug>.md --out runs > runs/<slug>.log 2>&1
+   mkdir -p runs
+   node "<skill dir>/tool/bin/naming.mjs" run briefs/<slug>.md --out runs > runs/<slug>.log 2>&1
    ```
 
    - `--cost <usd>` overrides the brief's cap.
    - If a run stops on the cap, a crash or Ctrl-C, continue it with
-     `naming.mjs resume runs/<dir>`. It reuses every saved phase, and you may raise `--cost`.
+     `node "<skill dir>/tool/bin/naming.mjs" resume runs/<dir>`. It reuses every saved phase, and you may raise `--cost`.
    - `--mock` runs the whole pipeline with fake providers: no keys, no spend.
 
 6. **Report back.** Read `results.csv`. Its columns include `tier`, `judge_total`, `price`,

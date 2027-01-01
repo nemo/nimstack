@@ -8,14 +8,16 @@ disable-model-invocation: true
 
 Ends this session for good: the checkout is deleted and this agent's pane closes. Run it only when the user invoked `/clean-up-worktree`.
 
-The script does the work: `~/.claude/skills/clean-up-worktree/scripts/clean_up_worktree.py`. Its docstring has the full contract.
+The script does the work: `<skill dir>/scripts/clean_up_worktree.py`. Its docstring has the full contract.
+
+`<skill dir>` below is the absolute path of the folder containing this `SKILL.md`. It depends on where the skill is installed (user level or inside a project), so fill it in from the path this file was loaded from.
 
 ## Steps
 
 1. **Check.** Run it with no flags from the worktree root:
 
    ```bash
-   python3 ~/.claude/skills/clean-up-worktree/scripts/clean_up_worktree.py
+   python3 "<skill dir>/scripts/clean_up_worktree.py"
    ```
 
    It deletes nothing. It prints the workspace, branch, how the work reached the default branch, and a verdict:
@@ -34,7 +36,7 @@ The script does the work: `~/.claude/skills/clean-up-worktree/scripts/clean_up_w
 3. **Execute** in the same response as that message:
 
    ```bash
-   python3 ~/.claude/skills/clean-up-worktree/scripts/clean_up_worktree.py --execute
+   python3 "<skill dir>/scripts/clean_up_worktree.py" --execute
    ```
 
    The script works in this order, because closing the workspace kills this pane and nothing after it runs:

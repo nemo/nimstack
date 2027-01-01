@@ -24,7 +24,7 @@ Just the skills that live in this repo:
 npx skills add nemo/nimstack -g --all
 ```
 
-Into a project from the lock file (pinned to exact commits): copy `skills-lock.json` into the project root, then run `npx skills install`.
+Into a project from the lock file (pinned to exact commits): copy `skills-lock.json` into the project root, then run `npx skills install -a claude-code codex`. Without `-a`, the skills can land only in `.agents/skills`, where Claude Code doesn't look.
 
 Update later with `npx skills update -g`.
 

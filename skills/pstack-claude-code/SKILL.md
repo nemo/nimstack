@@ -9,7 +9,7 @@ This is pstack's own Claude Code adapter (`docs/harness/claude-code.md` in [curs
 
 Read it once per session before following a pstack skill. Where it differs from this install, these rules win:
 
-- pstack skills are installed as ordinary skills in `~/.claude/skills/<name>/` (or `.agents/skills/<name>/`), not as a `pstack:` plugin, so `<pstack>/skills/<name>/SKILL.md` means that folder. Most set `disable-model-invocation`, so the `Skill` tool refuses them: `Read` the file and follow it. Tell the user to type `/<name>`, not `/pstack:<name>`.
+- pstack skills are installed as ordinary skills next to this one, not as a `pstack:` plugin, so `<pstack>/skills/<name>/SKILL.md` means `<name>/SKILL.md` in the folder that holds this skill's folder: `.claude/skills/` or `.agents/skills/`, in the project or in `~`. If it isn't there, check the other scope. Most set `disable-model-invocation`, so the `Skill` tool refuses them: `Read` the file and follow it. Tell the user to type `/<name>`, not `/pstack:<name>`.
 - `<pstack>/docs/...`, `<pstack>/README.md` and pstack's agents (`poteto-agent`, `comment-sicko`) are not installed. For a doc, give the user the `https://github.com/cursor/plugins/blob/main/pstack/<path>` URL. For those agents, use `general-purpose` and put the agent's role in the brief.
 
 ---

@@ -167,6 +167,9 @@ def main():
         print('Nothing deleted. Re-run with --execute --discard only if the user agreed to lose this work.')
         sys.exit(2)
 
+    # Before deleting anything: ~/.claude may not exist when another agent runs this.
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+
     # 1-2. Branch first: once the workspace closes, nothing after it runs.
     if branch:
         git('checkout', '--quiet', '--detach', cwd=path, check=True)

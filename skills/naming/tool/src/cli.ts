@@ -38,12 +38,11 @@ Keys are read from ./.env, then $NAMING_HOME/.env (default ~/.config/naming/.env
 The domain cache lives in $NAMING_HOME/cache.
 `;
 
+// Loads every file that exists. loadEnvFile never overrides a variable that is already set, so
+// earlier files win, and a project's unrelated ./.env doesn't hide the keys in HOME.
 function loadEnv() {
   for (const f of [join(process.cwd(), ".env"), join(HOME, ".env"), join(ROOT, ".env")]) {
-    if (existsSync(f)) {
-      process.loadEnvFile(f);
-      return;
-    }
+    if (existsSync(f)) process.loadEnvFile(f);
   }
 }
 
