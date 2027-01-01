@@ -10,6 +10,7 @@ import json
 import os
 import re
 import subprocess
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(HERE, '..', 'cannon.json')
@@ -168,6 +169,18 @@ class Run:
         state = self.state()
         state.setdefault(task_id, {}).update(flags)
         self.save_state(state)
+
+    def watched(self):
+        """Whether a watcher is on this run, in words. One that stopped may only be handing over to its coordinator."""
+        seen = self.state().get('_cannon', {}).get('watched')
+        if not seen:
+            return 'never watched'
+        try:
+            os.kill(seen['pid'], 0)
+            alive = time.time() - seen['at'] < 600  # otherwise another process may have its number
+        except OSError:
+            alive = False
+        return 'being watched now' if alive else f"last watched {(time.time() - seen['at']) // 60:.0f} min ago"
 
     def task_file(self, task_id, name):
         folder = self.file(slug(task_id))

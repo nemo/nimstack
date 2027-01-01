@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -439,6 +440,65 @@ class Headless(InARepo):
         self.cannon('watch', '--close', '1')
         self.assertIn('1         s', self.cannon('dashboard'))
         self.assertIn('not launched', self.cannon('watch', '--close', '3', ok=False))
+
+    def test_the_live_dashboard_redraws_until_it_is_stopped(self):
+        self.start('codex')
+        p = subprocess.Popen([sys.executable, '.claude/skills/demo/scripts/dashboard.py', f'{self.tmp}/run', '--live', '1'],
+                             cwd=self.repo, env={**self.env, 'COLUMNS': '40'}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                             preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))  # a background shell ignores it
+        self.addCleanup(p.stdout.close)
+        self.addCleanup(p.kill)
+        seen = ''
+        while seen.count('TASK') < 2:
+            line = p.stdout.readline()
+            self.assertTrue(line, seen)
+            seen += line
+            self.assertLessEqual(len(line.rstrip('\n').replace('\x1b[H\x1b[J', '')), 40)
+        p.send_signal(signal.SIGINT)
+        rest = p.stdout.read()
+        self.assertEqual(p.wait(10), 0, rest)
+        self.assertNotIn('Traceback', rest)
+
+    def test_a_run_is_over_only_when_nothing_is_left(self):
+        self.start('codex')
+        self.until(lambda: os.path.exists(f'{self.tmp}/run/1/exit'))
+        unfinished = f'{sys.executable} .claude/skills/demo/scripts/finish.py'
+        home = f'{self.tmp}/home/runs/demo-20270101-0900-ab12'
+        os.makedirs(os.path.dirname(home), exist_ok=True)
+        os.symlink(f'{self.tmp}/run', home)
+
+        out = self.cannon('finish', ok=False)
+        self.assertIn('1: not closed', out)
+        self.assertIn('2: claimed but never launched', out)
+        out = self.sh(unfinished)
+        self.assertIn('demo-20270101-0900-ab12', out)
+        self.assertIn('never watched', out)
+        self.report('1', 'DONE\nsummary: fixed\n')
+        self.put(f'{self.fake}/prs.json', json.dumps([{'number': 7, 'url': 'u', 'state': 'MERGED', 'headRefOid': 'a', 'mergeStateStatus': 'UNKNOWN', 'statusCheckRollup': []}]))
+        self.assertIn('1: PR #7 merged', self.cannon('watch', '--poll 1 --heartbeat 0'))
+        self.assertIn('wrapping up', self.cannon('dashboard'))
+        self.assertIn('last watched 0 min ago', self.sh(unfinished))
+
+        self.cannon('watch', '--hold', '1')
+        self.assertIn('1: on hold', self.cannon('finish', ok=False))
+        self.spec('1')
+        self.cannon('watch', '--close', '1')
+        self.assertIn('1: its worktree is still there', self.cannon('finish', ok=False))
+        self.assertIn('queue is empty', self.cannon('watch', '--poll 1 --heartbeat 0'))  # asks for more work once, then says what is left
+        self.assertIn('1: its worktree is still there', self.cannon('watch', '--poll 1 --heartbeat 0'))
+        os.remove(f'{self.tmp}/home/worktrees/repo/fix-1/made')
+        self.sh(self.cannon('cleanup', '1').splitlines()[-1])
+        self.assertIn('Nothing is left', self.cannon('finish'))
+        self.assertIn('No unfinished runs', self.sh(unfinished))
+
+    def test_the_dashboard_says_what_a_finished_worker_waits_for(self):
+        self.start('codex')
+        self.until(lambda: os.path.exists(f'{self.tmp}/run/1/exit'))
+        self.report('1', 'DONE\nsummary: fixed\n')
+        for conclusion, expected in (('', 'waiting on CodeQL'), ('FAILURE', 'CodeQL failed'), ('SUCCESS', 'ready to merge')):
+            self.put(f'{self.fake}/prs.json', json.dumps([{'number': 7, 'url': 'u', 'state': 'OPEN', 'headRefOid': conclusion, 'mergeStateStatus': 'CLEAN',
+                                                          'statusCheckRollup': [check('CodeQL', conclusion)]}]))
+            self.assertIn(expected, self.cannon('dashboard'))
 
     def test_an_empty_queue_is_mentioned_once(self):
         self.create(workers={'backends': ['headless'], 'harness': 'codex'})

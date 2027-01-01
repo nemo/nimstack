@@ -34,3 +34,5 @@ Or when you can't go on:
 BLOCKED
 reason: <what is in the way, in one line>
 needs: <the decision or access you need, with your recommendation>
+
+End your last message with who acts next, for anyone who looks at this terminal. After DONE with a PR: "PR open, waiting on CI. The coordinator merges it and cleans up. Nothing needed from you." After BLOCKED: "Waiting for the coordinator's answer."

@@ -132,7 +132,7 @@ def main():
         created = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
         out = workers.start(config, r, by_id[i], prompt_for(config, r, by_id[i], where))
         if not out.get('error'):
-            entry = {'id': i, 'short': by_id[i]['short'], 'created_at': created, **out}
+            entry = {'id': i, 'repo': config['repo'], 'short': by_id[i]['short'], 'created_at': created, **out}
             entry.pop('next', None)
             settings.write_json(r.file('tasks.json'), [*r.tasks(), entry])
         print(json.dumps({'id': i, **out}), flush=True)

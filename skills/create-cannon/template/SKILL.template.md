@@ -41,6 +41,8 @@ These hold whatever the settings say, and only the user can lift one, for one na
 
 You re-read your whole context on every call. In herdr or Rex, unless `start.py` started this session, run `scripts/start.py "<the user's request>"`, say where the coordinator is, and stop. Stay here if the user asks you to, or if you're in neither.
 
+First run `finish.py` with no arguments. If it lists a run that nobody is watching, show the user and offer to take it over before starting another. To take one over, read its `spec.json`, `tasks.json` and reports, skip §1 and §2, and start its watcher (§3).
+
 Set up the run: `run_id="{{name}}-$(date +%Y%m%d-%H%M)-$(openssl rand -hex 2)"`, in `~/.cannon/runs/<run_id>/`. Its files are the source of truth if your context is summarized. Run `watch.py --self-test`, and if it fails, tell the user what it said before going on.
 
 ## 1. Pick
@@ -65,7 +67,7 @@ Write them all to `spec.json` (`launch.py` shows the format). Show the user one 
 Others may be working the same list, so claim an issue **just before** you launch it, as `references/tracker.md` says. Don't claim the whole queue. Put the winning claim in the task's `claim`. If you lose it, or the user says no, set `"dropped": true`.
 
 Start with as many as `workers.count`, or `max_mode.start` in max mode: `launch.py <run-dir> <ID> ...`.
-- A `refused` line says why. If someone already has the issue, release your claim and take the next.
+- A `refused` line says why. If someone already has the issue, release your claim, set `"dropped": true` and take the next.
 - A `next` line means this harness starts its own workers: do what it says, with that exact prompt.
 - An `error` line: understand the first one before launching more.
 
@@ -78,6 +80,9 @@ Run `watch.py <run-dir>` in the background, so its exit wakes you. Act on what i
 | **ROOM for N more** | Claim and launch the next ones it names (§2). If it says to ask first, ask |
 | **ROOM, queue empty** | Pick more (§1), or set `"no_more": true` in `spec.json` if nothing else fits or the user set a limit |
 | **PR green** | Merge it (§4) |
+| **PR merged** | Someone else merged it. Do the rest of §4, from step 2 |
+| **PR closed** | It was closed without merging. Ask the user why, then release the claim, `--close` it and clean up |
+| **Nothing is running** | Go to §5 |
 | **DONE**, no PR | Read it with `peek.py <run-dir> <ID> --report`. If the issue is answered, close it |
 | **BLOCKED** | Read the report. If it's a product decision or a `worker_stops_for` matter, ask the user. Otherwise answer from the code or docs with `send.py`. If it's already done, check the evidence and follow `close_already_fixed` |
 | **Permission prompt** | Read it with `peek.py`. To approve: `send.py <run-dir> <ID> --text 1` |
@@ -89,7 +94,7 @@ When a native worker stops, its notification reaches you directly; the watcher s
 
 In max mode the cannon grows by itself: when the CPU and memory have stayed under the `max_mode` limits since the newest worker settled, the watcher says ROOM. When the machine is busy it says nothing, and finished workers aren't replaced. It never stops a running one. To change the size for this run, in any mode: `watch.py <run-dir> --size N`.
 
-Show the user the dashboard when something changes or they ask.
+Show the user the dashboard (`dashboard.py <run-dir>`) when something changes or they ask. Once, after the first launch, give them the command that keeps it on screen in a spare terminal, with full paths and run from the repo: `python3 <skill dir>/scripts/dashboard.py <run-dir> --live`.
 
 ## 4. Merge
 
@@ -108,4 +113,5 @@ Then, as the policy allows:
 
 - **Problems that were already there** are in workers' `handoff` lines. Check each on the base branch before it goes anywhere, look for an existing issue, and follow `file_followups`. Tell the user about a security problem straight away, and never describe one in a public issue.
 - **Claims:** release every one you still hold that isn't merged or waiting on the user.
-- **Report:** each issue with its PR and merge commit, what you filed, what waits on the user, and any worktree still there.
+- **Nothing left:** run `finish.py <run-dir>`. The run isn't over until it says nothing is left and you've checked the issues it names in the tracker. Keep going until then. Only an issue on hold may stay: tell the user what you need from them, and that `finish.py` will list this run until it's done.
+- **Report:** each issue with its PR and merge commit, what you filed, what waits on the user, and any worktree that couldn't be deleted safely.

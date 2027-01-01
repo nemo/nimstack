@@ -24,6 +24,7 @@ from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config as settings  # noqa: E402
+import finish  # noqa: E402
 import pr  # noqa: E402
 import resources  # noqa: E402
 import workers  # noqa: E402
@@ -174,7 +175,7 @@ def main():
     time.sleep(1)
     while True:
         sampler.sample()
-        r.flag('_cannon', sampler=sampler.saved())
+        r.flag('_cannon', sampler=sampler.saved(), watched={'pid': os.getpid(), 'at': time.time()})
         for t in r.active():
             s = dict(r.state().get(t['id'], {}))
             events += [f"{t['id']}: {e}" for e in task_events(config, r, t, s, time.time())]
@@ -184,7 +185,7 @@ def main():
         more = room_event(config, r, sampler.samples, time.time())
         events += [more] if more else []
         if not events and not r.active():
-            events = ['nothing is running: everything is closed or on hold']
+            events = ['nothing is running: everything is closed or on hold', *finish.left(r)]
         if events or time.time() - start >= heartbeat:
             break
         time.sleep(poll)
