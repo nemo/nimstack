@@ -41,10 +41,10 @@
     },
     "clean-up-worktree": {
       "source": "nemo/nimstack",
-      "commit": "6cd45ea400828b12cc7447d5b392405e46f36d3d",
+      "commit": "9c1a8d09ffdec5d0bf89bc349d94554792079fd2",
       "sourceType": "github",
       "skillPath": "skills/clean-up-worktree/SKILL.md",
-      "computedHash": "a95ccaab8bef9d7c98f536fb05f45f12655e7bae8c7010ace3b3c48d818b428b"
+      "computedHash": "d3f50d3753f61d95106e2cd4de7b56ad49e26dc0ae2c83b37c465ee5667b10dc"
     },
     "codebase-design": {
       "source": "mattpocock/skills",
@@ -169,10 +169,10 @@
     },
     "naming": {
       "source": "nemo/nimstack",
-      "commit": "06a09903ba092afa362aa460dc6bd5106ec8c4ca",
+      "commit": "9c1a8d09ffdec5d0bf89bc349d94554792079fd2",
       "sourceType": "github",
       "skillPath": "skills/naming/SKILL.md",
-      "computedHash": "2bcd52e4d4cef79a6c1ab75c3a92696e196746ae4f27a9f0712c1db8e7d1f46e"
+      "computedHash": "1d351d746102c174a46d843ab367e11724718758bd3c6da4947b5be6a3438bcd"
     },
     "principle-separate-before-serializing-shared-state": {
       "source": "cursor/plugins",
@@ -184,10 +184,10 @@
     },
     "pstack-claude-code": {
       "source": "nemo/nimstack",
-      "commit": "6cd45ea400828b12cc7447d5b392405e46f36d3d",
+      "commit": "9c1a8d09ffdec5d0bf89bc349d94554792079fd2",
       "sourceType": "github",
       "skillPath": "skills/pstack-claude-code/SKILL.md",
-      "computedHash": "e69dc9985eaafe652e03034b3e4bb09edb02680d71b6950a7bbf701e20036305"
+      "computedHash": "ce760db6f74de2b2736b421b299ba5709650a5ba648da0e1663a255e7068c762"
     },
     "statechart": {
       "source": "cursor/plugins",
