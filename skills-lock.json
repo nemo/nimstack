@@ -63,10 +63,10 @@
     },
     "create-cannon": {
       "source": "nemo/nimstack",
-      "commit": "f1a09b1fb6698332882deb5901552a69cad25200",
+      "commit": "86768aee40c346b980ccd40d8f82f49ad513bee2",
       "sourceType": "github",
       "skillPath": "skills/create-cannon/SKILL.md",
-      "computedHash": "8926dba7e350bea3a4e7086567f0348f5488824f17f66dcb1c0bb62926687e9e"
+      "computedHash": "89e6362e43deb5eb3c7e90614ff7062b4994bf8ae0daa0911428cae55bf45920"
     },
     "create-formal-verification-skill": {
       "source": "cursor/plugins",
