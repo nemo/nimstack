@@ -94,7 +94,7 @@ When a native worker stops, its notification reaches you directly; the watcher s
 
 In max mode the cannon grows by itself: when the CPU and memory have stayed under the `max_mode` limits since the newest worker settled, the watcher says ROOM. When the machine is busy it says nothing, and finished workers aren't replaced. It never stops a running one. To change the size for this run, in any mode: `watch.py <run-dir> --size N`.
 
-Show the user the dashboard (`dashboard.py <run-dir>`) when something changes or they ask. Once, after the first launch, give them the command that keeps it on screen in a spare terminal, with full paths and run from the repo: `python3 <skill dir>/scripts/dashboard.py <run-dir> --live`.
+Whenever something changes or they ask, run `dashboard.py <run-dir>` and paste what it prints into your reply, in a code block. The user doesn't see the output of your commands, so running it isn't showing it. Once, after the first launch, give them the command that keeps it on screen in a spare terminal, with full paths and run from the repo: `python3 <skill dir>/scripts/dashboard.py <run-dir> --live`.
 
 ## 4. Merge
 
