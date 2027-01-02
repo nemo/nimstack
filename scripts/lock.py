@@ -3,15 +3,20 @@
 
     python3 scripts/lock.py          # rewrite the entries for ./skills/*
     python3 scripts/lock.py --check  # exit 1 if skills-lock.json is stale
+    python3 scripts/lock.py --upstream  # also refresh the skills.txt entries (needs npx)
 
 Each ./skills/<name> entry is pinned to the last commit that touched the folder
 (an older pin is kept while its content is unchanged), with the content hash the `skills` CLI computes (hashSkillFiles in skills 1.13).
 Both come from committed files, so commit the skill first, then run this and
 commit the lock. The check also fails when a skill named in skills.txt has no
 entry, or an entry has neither a ./skills folder nor a skills.txt line: after
-editing skills.txt, regenerate the upstream entries as the README says.
+editing skills.txt, run --upstream. It installs each skills.txt line into a
+temporary project and takes the entries the `skills` CLI writes there, keeping
+the old entry while the content is unchanged. --check can't tell that an upstream
+skill has moved on; .github/workflows/refresh-locks.yml runs --upstream weekly.
 """
-import hashlib, json, subprocess, sys
+import hashlib, json, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -64,26 +69,55 @@ def own_entries(locked: dict[str, dict[str, str]]) -> dict[str, dict[str, str]]:
     return out
 
 
-def upstream_names() -> set[str]:
-    names = set()
-    for line in git("show", "HEAD:skills.txt").decode().splitlines():
-        words = line.split("#")[0].split()
-        if "--rename" in words:
-            names.add(words[words.index("--rename") + 1])
-        else:
-            names.update(words[1:])
-    return names
+def manifest_lines(text: str) -> list[list[str]]:
+    return [words for line in text.splitlines() if len(words := line.split("#")[0].split()) > 1]
+
+
+def line_names(words: list[str]) -> set[str]:
+    return {words[words.index("--rename") + 1]} if "--rename" in words else set(words[1:])
+
+
+def install_line(words: list[str]) -> dict[str, dict[str, str]]:
+    """Install one skills.txt line into an empty project and return its lock entries."""
+    source, *rest = words
+    cut = rest.index("--rename") if "--rename" in rest else len(rest)
+    command = ["npx", "-y", "skills", "add", source, "-y", "-a", "claude-code", "codex", *rest[cut:], "-s", *rest[:cut]]
+    with tempfile.TemporaryDirectory() as project:
+        done = subprocess.run(command, cwd=project, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        lock = Path(project) / "skills-lock.json"
+        entries = json.loads(lock.read_text())["skills"] if lock.exists() else {}
+    if done.returncode or entries.keys() != line_names(words):
+        sys.exit(f"{' '.join(command)} did not install {sorted(line_names(words))}:\n{done.stdout}{done.stderr}")
+    return entries
+
+
+def upstream_entries(lines: list[list[str]], locked: dict[str, dict[str, str]]) -> dict[str, dict[str, str]]:
+    with ThreadPoolExecutor(4) as pool:
+        fresh = {name: entry for entries in pool.map(install_line, lines) for name, entry in entries.items()}
+
+    def unpinned(entry: dict[str, str]) -> dict[str, str]:
+        return {k: v for k, v in entry.items() if k != "commit"}
+
+    out = {}
+    for name, entry in fresh.items():
+        old = locked.get(name, {})
+        # A changed entry keeps its old key order, so the diff shows only what changed.
+        out[name] = old if unpinned(old) == unpinned(entry) else {k: entry[k] for k in [*old, *entry] if k in entry}
+    return out
 
 
 def main() -> None:
     check = "--check" in sys.argv
     # --check judges what is committed, since that is what a push sends.
     lock = json.loads(git("show", "HEAD:skills-lock.json") if check else LOCK.read_text())
+    lines = manifest_lines(git("show", "HEAD:skills.txt").decode() if check else (ROOT / "skills.txt").read_text())
+    names = {name for words in lines for name in line_names(words)}
     own = own_entries(lock["skills"])
-    wanted = {**{k: v for k, v in lock["skills"].items() if k not in own}, **own}
+    upstream = upstream_entries(lines, lock["skills"]) if "--upstream" in sys.argv else lock["skills"]
+    wanted = {**{k: v for k, v in upstream.items() if k not in own}, **own}
     lock_new = {**lock, "skills": dict(sorted(wanted.items()))}
-    problems = [f"{n} is in skills.txt but not in skills-lock.json" for n in sorted(upstream_names() - wanted.keys())]
-    problems += [f"{n} is in skills-lock.json but in neither skills/ nor skills.txt" for n in sorted(wanted.keys() - own.keys() - upstream_names())]
+    problems = [f"{n} is in skills.txt but not in skills-lock.json" for n in sorted(names - wanted.keys())]
+    problems += [f"{n} is in skills-lock.json but in neither skills/ nor skills.txt" for n in sorted(wanted.keys() - own.keys() - names)]
     if check:
         stale = sorted(n for n in own if lock["skills"].get(n) != own[n])
         problems += [f"{n}: skills-lock.json is stale. Run python3 scripts/lock.py and commit skills-lock.json." for n in stale]

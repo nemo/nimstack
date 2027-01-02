@@ -1,0 +1,59 @@
+name: refresh-locks
+on:
+  schedule:
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+  pull_request: # only tries the refresh; opens nothing
+    paths: [scripts/lock.py, .github/workflows/refresh-locks.yml]
+permissions:
+  contents: read
+concurrency: refresh-locks-${{ github.ref }}
+jobs:
+  # Runs the third-party `skills` CLI, so it gets a read-only token.
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/lock.py --upstream
+      - run: git diff skills-lock.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lock
+          path: skills-lock.json
+  open-pr:
+    needs: refresh
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: lock
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: bot/refresh-locks
+        run: |
+          if git diff --quiet; then echo "Nothing to refresh."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -m "Refresh upstream pins in skills-lock.json" -- skills-lock.json
+          # A PR opened with this token doesn't trigger the skills-lock check, so run it here.
+          python3 scripts/lock.py --check
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --head "$BRANCH" --base main \
+              --title "Refresh upstream pins in skills-lock.json" \
+              --body "Upstream skills changed since they were last pinned. Read the changes before merging: skills run with full agent permissions."
+          fi
