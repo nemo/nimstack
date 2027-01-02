@@ -4,7 +4,7 @@
     "architect": {
       "source": "cursor/plugins",
       "ref": "main",
-      "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
+      "commit": "6806285baa693aa11896f68bdb1b9d12d54ff779",
       "sourceType": "github",
       "skillPath": "pstack/skills/architect/SKILL.md",
       "computedHash": "b2c440fa359b72e30115258c62df7c96713dcac1fee0abb9e18033901d8a9982"
@@ -26,7 +26,7 @@
     "blast-radius": {
       "source": "cursor/plugins",
       "ref": "main",
-      "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
+      "commit": "6806285baa693aa11896f68bdb1b9d12d54ff779",
       "sourceType": "github",
       "skillPath": "pstack/skills/blast-radius/SKILL.md",
       "computedHash": "f9ec7353939c4449f2edb1cd195049f477b9ba6c0a869de75c7b440e27295f01"
@@ -34,7 +34,7 @@
     "bro": {
       "source": "cursor/plugins",
       "ref": "main",
-      "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
+      "commit": "6806285baa693aa11896f68bdb1b9d12d54ff779",
       "sourceType": "github",
       "skillPath": "pstack/skills/bro/SKILL.md",
       "computedHash": "f20a76d629ff552e85205507bcab051cc33667943f2c5bb5879b0475f26c7429"
@@ -48,7 +48,7 @@
     },
     "codebase-design": {
       "source": "mattpocock/skills",
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
       "sourceType": "github",
       "skillPath": "skills/engineering/codebase-design/SKILL.md",
       "computedHash": "d40f025dc1b0f2020663260f38f2bcb8d6ed3523afb11e5fda624b01238677e8"
@@ -56,7 +56,7 @@
     "correct": {
       "source": "cursor/plugins",
       "ref": "main",
-      "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
+      "commit": "6806285baa693aa11896f68bdb1b9d12d54ff779",
       "sourceType": "github",
       "skillPath": "pstack/skills/correct/SKILL.md",
       "computedHash": "63f55b279f1298d3cabe91999063920cdc2a2f16a671cb8fbd87ddecc7fde216"
@@ -71,7 +71,7 @@
     "create-formal-verification-skill": {
       "source": "cursor/plugins",
       "ref": "main",
-      "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
+      "commit": "6806285baa693aa11896f68bdb1b9d12d54ff779",
       "sourceType": "github",
       "skillPath": "pstack/skills/create-formal-verification-skill/SKILL.md",
       "computedHash": "c968cb41c00203d7818089ff9356126f0e25aa0d5cb35031206f2558208ddcee"
@@ -79,24 +79,24 @@
     "create-verification-skill": {
       "source": "cursor/plugins",
       "ref": "main",
-      "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
+      "commit": "6806285baa693aa11896f68bdb1b9d12d54ff779",
       "sourceType": "github",
       "skillPath": "pstack/skills/create-verification-skill/SKILL.md",
       "computedHash": "8a96bace9d61f0c3bfc226755a7de750cfc738f4e3c598430401077d9b9f42d6"
     },
     "domain-modeling": {
       "source": "mattpocock/skills",
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
       "sourceType": "github",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "computedHash": "b78689833404148c769077355e12dbe5ad996a158a1e21e58ddf169e439d9d8c"
+      "computedHash": "e528181cc3ef908ba6267c47ec9877d4ac904fa5e74e7fdd106d4b067a687116"
     },
     "find-skills": {
       "source": "vercel-labs/skills",
-      "commit": "57217cf86ba38148a57af9e90d14a4c049558330",
+      "commit": "d39719a60cc463f507bec94c362b15b2bdd08a4e",
       "sourceType": "github",
       "skillPath": "skills/find-skills/SKILL.md",
-      "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f"
+      "computedHash": "dbae978a235df400b15918518c12b274a8d31665b0f4114ecfd1154d0e5d6ae1"
     },
     "goalcraft": {
       "source": "grp06/goalcraft",
@@ -107,22 +107,22 @@
     },
     "grill-me": {
       "source": "mattpocock/skills",
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
       "sourceType": "github",
       "skillPath": "skills/productivity/grill-me/SKILL.md",
       "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9"
     },
     "grilling": {
       "source": "mattpocock/skills",
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
       "sourceType": "github",
       "skillPath": "skills/productivity/grilling/SKILL.md",
-      "computedHash": "485451958784497cd4c4dbea13cb5bbb579da58fac0d0e45f3bcb310fab68ac7"
+      "computedHash": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40"
     },
     "how": {
       "source": "cursor/plugins",
       "ref": "main",
-      "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
+      "commit": "6806285baa693aa11896f68bdb1b9d12d54ff779",
       "sourceType": "github",
       "skillPath": "pstack/skills/how/SKILL.md",
       "computedHash": "68d69cebe27179ed5fe090d44aa4841ea808ac0b68c41be2a09d36de6169fc4e"
@@ -130,22 +130,22 @@
     "html-plan": {
       "source": "anthropics/claude-plugins-community",
       "ref": "main",
-      "commit": "24479d5a1fb7a1c4f068a6d3b74d0c0fbc1acfda",
+      "commit": "d384e89be45cda3353221d11b877b9b2c869d7b6",
       "sourceType": "github",
       "skillPath": "html-plan/skills/html-plan/SKILL.md",
       "computedHash": "f949138fe1d549eca3609e56bdbab04f45a85fa75e1742b91f3911fad74c0bed"
     },
     "implement": {
       "source": "mattpocock/skills",
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
       "sourceType": "github",
       "skillPath": "skills/engineering/implement/SKILL.md",
-      "computedHash": "560465496ad0669329993bfdd0604e5c93b5c2446309a76f486040010b063908"
+      "computedHash": "1404da6071a7fbce0cc37fcb035339f9181bb421d9c5751c3d59259389e21558"
     },
     "ketchup": {
       "source": "cursor/plugins",
       "ref": "main",
-      "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
+      "commit": "6806285baa693aa11896f68bdb1b9d12d54ff779",
       "sourceType": "github",
       "skillPath": "pstack/skills/ketchup/SKILL.md",
       "computedHash": "f2f883bf6e1e1e9de3936d21faa3c64da9f8e9c103499f6dee8c3eb6d455083e"
@@ -153,7 +153,7 @@
     "ketchup-video": {
       "source": "cursor/plugins",
       "ref": "main",
-      "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
+      "commit": "6806285baa693aa11896f68bdb1b9d12d54ff779",
       "sourceType": "github",
       "skillPath": "pstack/skills/ketchup-video/SKILL.md",
       "computedHash": "2cf5134c32cd8dd4d76f4c69bc0fc2036254cd77f6de1b6ec440ce8653fdd6be"
@@ -161,7 +161,7 @@
     "maintain-formal-verification-skill": {
       "source": "cursor/plugins",
       "ref": "main",
-      "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
+      "commit": "6806285baa693aa11896f68bdb1b9d12d54ff779",
       "sourceType": "github",
       "skillPath": "pstack/skills/maintain-formal-verification-skill/SKILL.md",
       "computedHash": "10c850aa0b1db151e2b196428c0166bebbb0ae307032d71bf1cadc82eb93e669"
@@ -169,17 +169,17 @@
     "maintain-verification-skill": {
       "source": "cursor/plugins",
       "ref": "main",
-      "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
+      "commit": "6806285baa693aa11896f68bdb1b9d12d54ff779",
       "sourceType": "github",
       "skillPath": "pstack/skills/maintain-verification-skill/SKILL.md",
       "computedHash": "7e8fa052ad6e9935e53225dcadf7e1c29f2a9c1efc82bb8dd73d4d019fb2cb21"
     },
     "matt-code-review": {
       "source": "mattpocock/skills",
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
       "sourceType": "github",
       "skillPath": "skills/engineering/code-review/SKILL.md",
-      "computedHash": "26798c66be63b265f8439c69a84ed8a415dcffca324f6184b2414f1b3df28185",
+      "computedHash": "3dd878bf7871cb185400a526804b8920ce9ee3db2237736e37ae11a61a98d32b",
       "skillName": "code-review"
     },
     "naming": {
@@ -192,7 +192,7 @@
     "principle-separate-before-serializing-shared-state": {
       "source": "cursor/plugins",
       "ref": "main",
-      "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
+      "commit": "6806285baa693aa11896f68bdb1b9d12d54ff779",
       "sourceType": "github",
       "skillPath": "pstack/skills/principle-separate-before-serializing-shared-state/SKILL.md",
       "computedHash": "7be23154bac7c6858b373fb5525e847028c06487a91f502ad8a9ac96b9d5b408"
@@ -214,17 +214,17 @@
     "statechart": {
       "source": "cursor/plugins",
       "ref": "main",
-      "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
+      "commit": "6806285baa693aa11896f68bdb1b9d12d54ff779",
       "sourceType": "github",
       "skillPath": "pstack/skills/statechart/SKILL.md",
-      "computedHash": "d690e6c30285a4ac01e3660c7b3d973593ab82ccbfd04b8307ffec66d9b600af"
+      "computedHash": "c38cbb8ea6132277c409262604751b6dc546d29a7121ace1161096fdeef44f3b"
     },
     "tdd": {
       "source": "mattpocock/skills",
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
       "sourceType": "github",
       "skillPath": "skills/engineering/tdd/SKILL.md",
-      "computedHash": "e3e0f78ff1c2d52ffefa0378baa1e80e129d359288cf9a56f4e59afcd2aac86c"
+      "computedHash": "bffd3030bb0bf970d839dbff3e643492a45932d2a33e61edc8f193f4f69159a1"
     },
     "tighten-up": {
       "source": "nemo/nimstack",
@@ -236,32 +236,32 @@
     "unslop": {
       "source": "cursor/plugins",
       "ref": "main",
-      "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
+      "commit": "6806285baa693aa11896f68bdb1b9d12d54ff779",
       "sourceType": "github",
       "skillPath": "pstack/skills/unslop/SKILL.md",
       "computedHash": "4bbcb6719a8f0f6f7fb46752e1c360791d7758a837708e300a06fc7d6907938c"
     },
     "wayfinder": {
       "source": "mattpocock/skills",
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
       "sourceType": "github",
       "skillPath": "skills/engineering/wayfinder/SKILL.md",
-      "computedHash": "bd82983c105881f6cb0c15e5d029c0d5fca756939b69eebe94e49003069a276f"
+      "computedHash": "06a01b840b54691c52a158e4f6da070eb7442743c6c7bb202ad39b5ccf312c10"
     },
     "why": {
       "source": "cursor/plugins",
       "ref": "main",
-      "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
+      "commit": "6806285baa693aa11896f68bdb1b9d12d54ff779",
       "sourceType": "github",
       "skillPath": "pstack/skills/why/SKILL.md",
       "computedHash": "2050d10fff1d0fa6e19c0a96552a641af6a24f012614955a6dcf3763bf54ac3c"
     },
     "writing-for-agents": {
-      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
-      "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca",
-      "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
       "source": "mattpocock/skills",
-      "sourceType": "github"
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "sourceType": "github",
+      "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
+      "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca"
     }
   }
 }
