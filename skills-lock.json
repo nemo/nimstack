@@ -204,6 +204,13 @@
       "skillPath": "skills/pstack-claude-code/SKILL.md",
       "computedHash": "ce760db6f74de2b2736b421b299ba5709650a5ba648da0e1663a255e7068c762"
     },
+    "scalable": {
+      "source": "nemo/nimstack",
+      "commit": "d2d905aeaeedf8d521b135ee6b5a3d5a1dc1287b",
+      "sourceType": "github",
+      "skillPath": "skills/scalable/SKILL.md",
+      "computedHash": "d450176e919bf24e655a1e77dd20f06ca9d7fc021dcab439036918c036e7e9d7"
+    },
     "statechart": {
       "source": "cursor/plugins",
       "ref": "main",
